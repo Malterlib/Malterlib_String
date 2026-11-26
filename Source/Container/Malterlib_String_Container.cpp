@@ -5,6 +5,24 @@
 
 namespace NMib::NStr
 {
+	// The encoding the signature a text starts with names, as fg_ReadTextStream reads it: UTF-32's little-endian signature is told
+	// before UTF-16's, which starts it.
+	ETextSignature fg_GetTextSignature(uint8 const *_pData, umint _nBytes)
+	{
+		if (_nBytes >= 4 && _pData[0] == 0x00 && _pData[1] == 0x00 && _pData[2] == 0xFE && _pData[3] == 0xFF)
+			return ETextSignature::mc_UTF32BigEndian;
+		if (_nBytes >= 4 && _pData[0] == 0xFF && _pData[1] == 0xFE && _pData[2] == 0x00 && _pData[3] == 0x00)
+			return ETextSignature::mc_UTF32LittleEndian;
+		if (_nBytes >= 3 && _pData[0] == 0xEF && _pData[1] == 0xBB && _pData[2] == 0xBF)
+			return ETextSignature::mc_UTF8;
+		if (_nBytes >= 2 && _pData[0] == 0xFF && _pData[1] == 0xFE)
+			return ETextSignature::mc_UTF16LittleEndian;
+		if (_nBytes >= 2 && _pData[0] == 0xFE && _pData[1] == 0xFF)
+			return ETextSignature::mc_UTF16BigEndian;
+
+		return ETextSignature::mc_None;
+	}
+
 	CStr fg_ReadTextStream(NStream::CBinaryStream &_Stream, bool _bAssumeUTF8)
 	{
 		CMibFilePos Pos = _Stream.f_GetPosition();
@@ -13,9 +31,9 @@ namespace NMib::NStr
 		uint8 Signature[4];
 
 		_Stream.f_ConsumeBytes(Signature, fg_Min(Size, 4));
+		auto TextSignature = fg_GetTextSignature(Signature, umint(fg_Min(Size, 4)));
 
-		// 00 00 FE FF  UTF-32, big-endian
-		if (Size >= 4 && Signature[0] == 0x00 && Signature[1] == 0x00 && Signature[2] == 0xFE && Signature[3] == 0xFF)
+		if (TextSignature == ETextSignature::mc_UTF32BigEndian)
 		{
 			// UTF-32 encoding
 			_Stream.f_SetPosition(Pos + 4);
@@ -37,8 +55,7 @@ namespace NMib::NStr
 #endif
 			return NewStr;
 		}
-		// FF FE 00 00	UTF-32, little-endian
-		else if (Size >= 4 && Signature[0] == 0xFF && Signature[1] == 0xFE && Signature[2] == 0x00 && Signature[3] == 0x00)
+		else if (TextSignature == ETextSignature::mc_UTF32LittleEndian)
 		{
 			// UTF-32 encoding
 			_Stream.f_SetPosition(Pos + 4);
@@ -60,8 +77,7 @@ namespace NMib::NStr
 #endif
 			return NewStr;
 		}
-		// EF BB BF	UTF-8
-		else if (Size >= 3 && Signature[0] == 0xEF && Signature[1] == 0xBB && Signature[2] == 0xBF)
+		else if (TextSignature == ETextSignature::mc_UTF8)
 		{
 			// UTF-8 encoding
 			_Stream.f_SetPosition(Pos + 3);
@@ -73,8 +89,7 @@ namespace NMib::NStr
 			NewStr.f_SetStrLen(StrSize);
 			return NewStr;
 		}
-		// FE FF		UTF-16, big-endian
-		else if (Size >= 2 && ((Signature[0] == 0xFF && Signature[1] == 0xFE) || (Signature[0] == 0xFE && Signature[1] == 0xFF)))
+		else if (TextSignature == ETextSignature::mc_UTF16LittleEndian || TextSignature == ETextSignature::mc_UTF16BigEndian)
 		{
 			// UTF-16 encoding
 			_Stream.f_SetPosition(Pos + 2);
@@ -88,7 +103,7 @@ namespace NMib::NStr
 			pStr = NewStr.f_GetStrUniqueWritable();
 
 #ifdef DMibPLittleEndian
-			if ((Signature[0] == 0xFE && Signature[1] == 0xFF))
+			if (TextSignature == ETextSignature::mc_UTF16BigEndian)
 			{
 				ch16 *pStrTemp = pStr;
 				while (*pStrTemp)
@@ -98,7 +113,7 @@ namespace NMib::NStr
 				}
 			}
 #else
-			if ((Signature[0] == 0xFF && Signature[1] == 0xFE))
+			if (TextSignature == ETextSignature::mc_UTF16LittleEndian)
 			{
 				ch16 *pStrTemp = pStr;
 				while (*pStrTemp)

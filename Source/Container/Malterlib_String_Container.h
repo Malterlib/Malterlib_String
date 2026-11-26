@@ -686,7 +686,18 @@ namespace NMib::NStr
 		;
 	};
 
+	enum class ETextSignature
+	{
+		mc_None
+		, mc_UTF8
+		, mc_UTF16LittleEndian
+		, mc_UTF16BigEndian
+		, mc_UTF32LittleEndian
+		, mc_UTF32BigEndian
+	};
+
 	CStr fg_ReadTextStream(NStream::CBinaryStream &_Stream, bool _bAssumeUTF8 = false);
+	ETextSignature fg_GetTextSignature(uint8 const *_pData, umint _nBytes);
 }
 
 #include "Malterlib_String_Container_Algorithm.h"
