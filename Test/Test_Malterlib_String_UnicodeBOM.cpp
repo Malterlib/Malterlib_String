@@ -46,6 +46,25 @@ namespace
 				DMibExpect(*iNoncharacter, ==, ch32(0xFFFE));
 			};
 
+			DMibTestCategory("TextSignature")
+			{
+				auto fSignature = [](std::initializer_list<uint8> _Bytes)
+					{
+						return fg_GetTextSignature(_Bytes.begin(), _Bytes.size());
+					}
+				;
+
+				DMibExpectTrue(fSignature({0x00, 0x00, 0xFE, 0xFF, 0x00}) == ETextSignature::mc_UTF32BigEndian);
+				DMibExpectTrue(fSignature({0xFF, 0xFE, 0x00, 0x00}) == ETextSignature::mc_UTF32LittleEndian);
+				DMibExpectTrue(fSignature({0xEF, 0xBB, 0xBF}) == ETextSignature::mc_UTF8);
+				DMibExpectTrue(fSignature({0xFF, 0xFE, 0x41, 0x00}) == ETextSignature::mc_UTF16LittleEndian);
+				DMibExpectTrue(fSignature({0xFF, 0xFE, 0x00}) == ETextSignature::mc_UTF16LittleEndian);
+				DMibExpectTrue(fSignature({0xFE, 0xFF}) == ETextSignature::mc_UTF16BigEndian);
+				DMibExpectTrue(fSignature({0xEF, 0xBB}) == ETextSignature::mc_None);
+				DMibExpectTrue(fSignature({0x00, 0x00, 0xFE}) == ETextSignature::mc_None);
+				DMibExpectTrue(fSignature({}) == ETextSignature::mc_None);
+			};
+
 			DMibTestCategory("BoundedInput")
 			{
 				ch8 Bytes[] = {ch8(0xEF), ch8(0xBB), ch8(0xBF), 'A', ch8(0x80), ch8(0x80), ch8(0x80)};
