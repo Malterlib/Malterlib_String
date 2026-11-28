@@ -58,8 +58,11 @@ namespace NMib::NStr
 					}
 					else if (fg_CharIsNumber((*pParseStr)))
 					{
+						// The first digit of the number, as the search for the number's digits takes it
 						SearchMode = 1;
-						--pParseStr;
+						DestNumber *= s_Ten;
+						DestNumber += fg_Convert<tf_CReturn>((*pParseStr) - '0');
+						bFoundNum = true;
 					}
 					else
 					{

@@ -36,13 +36,12 @@ namespace NMib::NStr
 	template <typename tf_CData>
 	constexpr inline_medium umint fg_StrLen(tf_CData const *_pStr, umint _MaxLen)
 	{
-		tf_CData const *pStr = _pStr;
-		tf_CData const *pEnd = pStr + _MaxLen;
+		// _MaxLen bounds the count, and can be larger than the array, so no pointer is formed from it.
+		umint Len = 0;
+		while (Len < _MaxLen && _pStr[Len])
+			++Len;
 
-		while (pStr < pEnd && *pStr)
-			++pStr;
-
-		return pStr - _pStr;
+		return Len;
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
@@ -190,20 +189,14 @@ namespace NMib::NStr
 	template <typename tf_CData1>
 	inline_large tf_CData1 *fg_StrReverse(tf_CData1 *_pStr1)
 	{
-		tf_CData1 *pStr1 = _pStr1;
-		tf_CData1 *pStr1End = _pStr1;
-		while (*pStr1End)
-			++pStr1End;
-		--pStr1End;
+		if (fg_StrIsEmpty(_pStr1))
+			return _pStr1;
 
-		while (pStr1 < pStr1End)
-		{
-			tf_CData1 Temp = *pStr1;
-			*pStr1 = *pStr1End;
-			*pStr1End = Temp;
-			++pStr1;
-			--pStr1End;
-		}
+		// The cursors step towards each other only while they are ordered, so the last one doesn't step before the string
+		tf_CData1 *pLast = _pStr1 + fg_StrLen(_pStr1) - 1;
+		for (tf_CData1 *pFirst = _pStr1; pFirst < pLast; ++pFirst, --pLast)
+			fg_Swap(*pFirst, *pLast);
+
 		return _pStr1;
 	}
 }

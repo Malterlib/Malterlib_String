@@ -89,18 +89,18 @@ namespace NMib::NStr
 							}
 							else
 							{
-								// Base 10
+								// Base 10, from this digit on
 								SearchMode = 1;
 
-								--pParseStr;
+								continue;
 							}
 						}
 						else
 						{
-							// Base 10
+							// Base 10, from this digit on
 							SearchMode = 1;
 
-							--pParseStr;
+							continue;
 						}
 					}
 					else
