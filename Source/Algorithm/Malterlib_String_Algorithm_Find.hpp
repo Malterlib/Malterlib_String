@@ -83,18 +83,22 @@ namespace NMib::NStr
 	template <typename tf_CData1, typename tf_CData2>
 	constexpr inline_large aint fg_StrFindChar(tf_CData1 const *_pStr1, tf_CData2 _Char, umint _MaxLen)
 	{
+		// A shared exit for the match and NUL lets the compiler vectorize searches of known-size buffers.
+		// NUL ends the search even when it is the requested character.
 		using CChar1 = NTraits::TCUnsigned<tf_CData1>;
-		CChar1 const *pStr1 = (CChar1 const *)_pStr1;
-		NTraits::TCUnsigned<tf_CData2> Char = _Char;
-		CChar1 const *pStr1End = (CChar1 const *)(_pStr1 + _MaxLen);
+		auto Char = NTraits::TCUnsigned<tf_CData2>(_Char);
 
-		while (pStr1 < pStr1End && *pStr1)
+		umint iChar = 0;
+		for (; iChar != _MaxLen; ++iChar)
 		{
-			if (*pStr1 == Char)
-				return pStr1 - (CChar1 const *)_pStr1;
-
-			++pStr1;
+			auto StrChar = CChar1(_pStr1[iChar]);
+			if (StrChar == Char || !StrChar)
+				break;
 		}
+
+		if (iChar != _MaxLen && Char && CChar1(_pStr1[iChar]) == Char)
+			return iChar;
+
 		return -1;
 	}
 
@@ -102,17 +106,15 @@ namespace NMib::NStr
 	constexpr inline_large aint fg_StrFindCharNoCase(tf_CData1 const *_pStr1, tf_CData2 _Char, umint _MaxLen)
 	{
 		using CChar1 = NTraits::TCUnsigned<tf_CData1>;
-		CChar1 const *pStr1 = (CChar1 const *)_pStr1;
-		NTraits::TCUnsigned<tf_CData2> Char = fg_CharLowerCase(_Char);
-		CChar1 const *pStr1End = (CChar1 const *)(_pStr1 + _MaxLen);
+		auto Char = NTraits::TCUnsigned<tf_CData2>(_Char);
+		Char = fg_CharLowerCase(Char);
 
-		while (pStr1 < pStr1End && *pStr1)
+		for (umint iChar = 0; iChar != _MaxLen && _pStr1[iChar]; ++iChar)
 		{
-			if (fg_CharLowerCase(*pStr1) == Char)
-				return pStr1 - (CChar1 const *)_pStr1;
-
-			++pStr1;
+			if (fg_CharLowerCase(CChar1(_pStr1[iChar])) == Char)
+				return iChar;
 		}
+
 		return -1;
 	}
 
@@ -282,7 +284,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindChars(tf_CData1 const *_pStr1, umint _Len, tf_CData2 const *_pChars, umint _CharsLen)
+	constexpr inline_small aint fg_StrFindChars(tf_CData1 const *_pStr1, umint _Len, tf_CData2 const *_pChars, umint _CharsLen)
 	{
 		return fg_StrFindCharsLengthAware<false, false>(_pStr1, _Len, _pChars, _CharsLen);
 	}
@@ -298,13 +300,25 @@ namespace NMib::NStr
 	}
 
 	template <bool tf_bNoCase, bool tf_bReverse, typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindCharsNullTerminatedLengthAware(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
+	constexpr inline_small aint fg_StrFindCharsNullTerminatedLengthAware(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
 	{
 		if (_CharsLen == 0)
 			return -1;
 
 		if constexpr (!tf_bReverse)
 		{
+			if (_CharsLen == 1) [[unlikely]]
+			{
+				// Keep the set unread when the limit is zero or the string is empty, as for larger sets.
+				if (_MaxLen == 0 || fg_StrIsEmpty(_pStr1))
+					return -1;
+
+				if constexpr (tf_bNoCase)
+					return fg_StrFindCharNoCase(_pStr1, _pChars[0], _MaxLen);
+				else
+					return fg_StrFindChar(_pStr1, _pChars[0], _MaxLen);
+			}
+
 			// Measure the string only for reverse searches so a forward match can return without scanning the rest.
 			for (umint iChar = 0; iChar < _MaxLen && _pStr1[iChar]; ++iChar)
 			{
@@ -319,7 +333,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindChars(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
+	constexpr inline_small aint fg_StrFindChars(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
 	{
 		return fg_StrFindCharsNullTerminatedLengthAware<false, false>(_pStr1, _pChars, _MaxLen, _CharsLen);
 	}
@@ -338,13 +352,13 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindCharsNoCase(tf_CData1 const *_pStr1, umint _Len, tf_CData2 const *_pChars, umint _CharsLen)
+	constexpr inline_small aint fg_StrFindCharsNoCase(tf_CData1 const *_pStr1, umint _Len, tf_CData2 const *_pChars, umint _CharsLen)
 	{
 		return fg_StrFindCharsLengthAware<true, false>(_pStr1, _Len, _pChars, _CharsLen);
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindCharsNoCase(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
+	constexpr inline_small aint fg_StrFindCharsNoCase(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
 	{
 		return fg_StrFindCharsNullTerminatedLengthAware<true, false>(_pStr1, _pChars, _MaxLen, _CharsLen);
 	}
@@ -374,13 +388,13 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindCharsReverse(tf_CData1 const *_pStr1, umint _Len, tf_CData2 const *_pChars, umint _CharsLen)
+	constexpr inline_small aint fg_StrFindCharsReverse(tf_CData1 const *_pStr1, umint _Len, tf_CData2 const *_pChars, umint _CharsLen)
 	{
 		return fg_StrFindCharsLengthAware<false, true>(_pStr1, _Len, _pChars, _CharsLen);
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindCharsReverse(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
+	constexpr inline_small aint fg_StrFindCharsReverse(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
 	{
 		return fg_StrFindCharsNullTerminatedLengthAware<false, true>(_pStr1, _pChars, _MaxLen, _CharsLen);
 	}
@@ -392,43 +406,39 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindCharsReverseNoCase(tf_CData1 const *_pStr1, umint _Len, tf_CData2 const *_pChars, umint _CharsLen)
+	constexpr inline_small aint fg_StrFindCharsReverseNoCase(tf_CData1 const *_pStr1, umint _Len, tf_CData2 const *_pChars, umint _CharsLen)
 	{
 		return fg_StrFindCharsLengthAware<true, true>(_pStr1, _Len, _pChars, _CharsLen);
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindCharsReverseNoCase(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
+	constexpr inline_small aint fg_StrFindCharsReverseNoCase(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen, umint _CharsLen)
 	{
 		return fg_StrFindCharsNullTerminatedLengthAware<true, true>(_pStr1, _pChars, _MaxLen, _CharsLen);
 	}
 
-	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindChars(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen)
+	// Return the index of the first string character found in the NUL-terminated set, or -1.
+	// Search at most _MaxLen characters and stop at NUL.
+	template <bool tf_bNoCase, typename tf_CData1, typename tf_CData2>
+	constexpr inline_small aint fg_StrFindCharsOfNullTerminatedSet(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen)
 	{
-		tf_CData1 const *pChar = _pStr1;
-		tf_CData1 const *pCharEnd = _pStr1 + _MaxLen;
-		while (pChar < pCharEnd && *pChar)
-		{
-			if (fg_StrFindChar(_pChars, *pChar) >= 0)
-				return pChar - _pStr1;
-			++pChar;
-		}
-		return -1;
+		if (_MaxLen == 0 || fg_StrIsEmpty(_pStr1))
+			return -1;
+
+		// The compiler can fold fg_StrLen when the set is a literal.
+		return fg_StrFindCharsNullTerminatedLengthAware<tf_bNoCase, false>(_pStr1, _pChars, _MaxLen, fg_StrLen(_pChars));
 	}
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr inline_large aint fg_StrFindCharsNoCase(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen)
+	constexpr inline_small aint fg_StrFindChars(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen)
 	{
-		tf_CData1 const *pChar = _pStr1;
-		tf_CData1 const *pCharEnd = _pStr1 + _MaxLen;
-		while (pChar < pCharEnd && *pChar)
-		{
-			if (fg_StrFindCharNoCase(_pChars, *pChar) >= 0)
-				return pChar - _pStr1;
-			++pChar;
-		}
-		return -1;
+		return fg_StrFindCharsOfNullTerminatedSet<false>(_pStr1, _pChars, _MaxLen);
+	}
+
+	template <typename tf_CData1, typename tf_CData2>
+	constexpr inline_small aint fg_StrFindCharsNoCase(tf_CData1 const *_pStr1, tf_CData2 const *_pChars, umint _MaxLen)
+	{
+		return fg_StrFindCharsOfNullTerminatedSet<true>(_pStr1, _pChars, _MaxLen);
 	}
 
 	template <typename tf_CData1, typename tf_CData2>

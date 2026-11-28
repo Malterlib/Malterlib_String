@@ -8,6 +8,26 @@ namespace
 	using namespace NMib;
 	using namespace NMib::NStr;
 
+	// Use a named array so the equal-string case exercises the comparison instead of the same-pointer shortcut.
+	constexpr char16_t gc_Abc[] = u"abc";
+	static_assert(fg_StrCmp(u"abc", u"abd", 100) < 0);
+	static_assert(fg_StrCmp(gc_Abc, u"abc", 100) == 0);
+	static_assert(fg_StrCmp(u"abc", u"ab", 100) > 0);
+	static_assert(fg_StrCmp(u"abc", u"abd", 2) == 0);
+	static_assert(fg_StrCmpNoCase(u"ABC", u"abc", 100) == 0);
+	static_assert(fg_StrCmpNoCase(u"abc", u"ABD", 100) < 0);
+	static_assert(fg_StrCmpNoCase(u"abc", u"ABD", 2) == 0);
+
+	// CStrPtr can pass a bounded buffer without a terminator. Constant evaluation catches reads past the supplied length.
+	constexpr char16_t gc_UnterminatedAbc[] = {u'a', u'b', u'c'};
+	constexpr char16_t gc_UnterminatedAbcCopy[] = {u'a', u'b', u'c'};
+	constexpr char16_t gc_UnterminatedAbd[] = {u'a', u'b', u'd'};
+	static_assert(fg_StrCmp(gc_UnterminatedAbc, gc_UnterminatedAbcCopy, 3) == 0);
+	static_assert(fg_StrCmp(gc_UnterminatedAbc, gc_UnterminatedAbd, 3) < 0);
+	static_assert(fg_StrCmp(gc_UnterminatedAbc, gc_UnterminatedAbd, 0) == 0);
+	static_assert(fg_StrCmpNoCase(gc_UnterminatedAbc, gc_UnterminatedAbcCopy, 3) == 0);
+	static_assert(fg_StrCmpNoCase(gc_UnterminatedAbc, gc_UnterminatedAbd, 3) < 0);
+
 	struct CCompare_Tests : public NMib::NTest::CTest
 	{
 		void f_DoTests();

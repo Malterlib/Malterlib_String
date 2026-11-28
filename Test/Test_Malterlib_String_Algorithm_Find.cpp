@@ -46,6 +46,41 @@ namespace
 	static_assert(fg_StrFindReverseNoCase(u"aBcAbC", u"BC") == 4);
 	static_assert(fg_StrFindReverseNoCase(u"abc", u"x") == -1);
 
+	// CStrPtr can pass a bounded buffer without a terminator. Constant evaluation catches reads past the supplied length.
+	constexpr char16_t gc_Unterminated[] = {u'a', u'b', u'C'};
+	constexpr char16_t gc_UnterminatedSet[] = {u'x', u'c'};
+	static_assert(fg_StrLen(gc_Unterminated, 3) == 3);
+	static_assert(fg_StrFindChar(gc_Unterminated, u'x', 3) == -1);
+	static_assert(fg_StrFindChar(gc_Unterminated, u'C', 3) == 2);
+	static_assert(fg_StrFindCharNoCase(gc_Unterminated, u'x', 3) == -1);
+	static_assert(fg_StrFindCharNoCase(gc_Unterminated, u'c', 3) == 2);
+	static_assert(fg_StrFindCharReverse(gc_Unterminated, u'a', 3) == 0);
+	static_assert(fg_StrFindCharReverseNoCase(gc_Unterminated, u'x', 3) == -1);
+	static_assert(fg_StrFindChars(gc_Unterminated, u"xy", 3) == -1);
+	static_assert(fg_StrFindChars(gc_Unterminated, u"x", 3) == -1);
+	static_assert(fg_StrFindCharsNoCase(gc_Unterminated, u"xc", 3) == 2);
+	static_assert(fg_StrFindCharsReverse(gc_Unterminated, u"xy", 3) == -1);
+	static_assert(fg_StrFindCharsReverseNoCase(gc_Unterminated, u"xA", 3) == 0);
+	static_assert(fg_StrFindChars(gc_Unterminated, gc_UnterminatedSet, 3, 2) == -1);
+	static_assert(fg_StrFindChars(gc_Unterminated, gc_UnterminatedSet, 3, 1) == -1);
+	static_assert(fg_StrFindCharsNoCase(gc_Unterminated, gc_UnterminatedSet, 3, 2) == 2);
+	static_assert(fg_StrFindCharsNoCase(gc_Unterminated, gc_UnterminatedSet + 1, 3, 1) == 2);
+	static_assert(fg_StrFindCharsReverse(gc_Unterminated, gc_UnterminatedSet, 3, 2) == -1);
+	static_assert(fg_StrFindCharsReverseNoCase(gc_Unterminated, gc_UnterminatedSet, 3, 2) == 2);
+	static_assert(fg_StrFindChars(gc_Unterminated, 3, gc_UnterminatedSet, 2) == -1);
+	static_assert(fg_StrFindCharsReverseNoCase(gc_Unterminated, 3, gc_UnterminatedSet, 2) == 2);
+	static_assert(fg_StrFindReverse(gc_Unterminated, u"bC", 3) == 1);
+	static_assert(fg_StrFindReverse(gc_Unterminated, gc_UnterminatedSet, 3, 2) == -1);
+	static_assert(fg_StrEndsWith(gc_Unterminated, u"bC", 3));
+	static_assert(fg_StrEndsWithNoCase(gc_Unterminated, gc_UnterminatedSet + 1, 3, 1));
+
+	// The non-constexpr set exposes any attempt to read its contents when there is nothing to search.
+	constinit ch8 g_SetUnreadWithNothingToSearch[] = "x";
+	static_assert(fg_StrFindChars("abc", g_SetUnreadWithNothingToSearch, 0, 1) == -1);
+	static_assert(fg_StrFindChars("", g_SetUnreadWithNothingToSearch, 3, 1) == -1);
+	static_assert(fg_StrFindCharsNoCase(u"abc", g_SetUnreadWithNothingToSearch, 0, 1) == -1);
+	static_assert(fg_StrFindCharsNoCase(u"", g_SetUnreadWithNothingToSearch, 3, 1) == -1);
+
 	static_assert(fg_StrFindCharsReverse(u"abca", u"xa") == 3);
 	static_assert(fg_StrFindCharsReverse(u"abc", u"xa") == 0);
 	static_assert(fg_StrFindCharsReverse(u"abc", u"x") == -1);
@@ -63,6 +98,23 @@ namespace
 	static_assert(fg_StrFindCharsReverseNoCase(u"abc", u"A", 100) == 0);
 	static_assert(fg_StrEndsWith(u"abc", u"bc", 100));
 	static_assert(fg_StrEndsWith(u"abc", u"bc", 100, 100));
+
+	static_assert(fg_StrFindChar(u"abc", u'c', 100) == 2);
+	static_assert(fg_StrFindChar(u"abc", u'x', 100) == -1);
+	static_assert(fg_StrFindChar(u"abc", u'c', 2) == -1);
+	static_assert(fg_StrFindCharNoCase(u"abC", u'c', 100) == 2);
+	static_assert(fg_StrFindCharNoCase(u"abc", u'x', 100) == -1);
+	static_assert(fg_StrFindChar("abc", 'c', 100) == 2);
+	static_assert(fg_StrFindChar("abc", 'x', 100) == -1);
+	static_assert(fg_StrFindChar("abc", 'c', 2) == -1);
+	static_assert(fg_StrFindChar("abc", 'a', 0) == -1);
+	static_assert(fg_StrFindCharNoCase("abC", 'c', 100) == 2);
+	static_assert(fg_StrFindChar(u"\u00e9", '\xe9', 100) == 0);
+	static_assert(fg_StrFindChars(u"abc", u"xc", 100) == 2);
+	static_assert(fg_StrFindChars(u"abc", u"x", 100) == -1);
+	static_assert(fg_StrFindChars(u"abc", u"c", 2) == -1);
+	static_assert(fg_StrFindCharsNoCase(u"abC", u"xc", 100) == 2);
+	static_assert(fg_StrFindCharsNoCase(u"abc", u"x", 100) == -1);
 
 	// Narrow strings exercise character conversions that must work in constant expressions.
 	static_assert(fg_StrEndsWith("abc", "bc"));

@@ -31,24 +31,30 @@ namespace NMib::NStr
 	template <typename tf_CData1, typename tf_CData2, typename tf_CData3>
 	inline_large tf_CData1 *fg_StrReplaceChar(tf_CData1 *_pStr1, tf_CData2 _CharFind, tf_CData3 _CharReplace, umint _MaxLen)
 	{
-		tf_CData1 *pStr1 = _pStr1;
-		tf_CData1 *pStr1End = _pStr1 + _MaxLen;
+		// Reject a NUL search so a match in the loop cannot replace the terminator.
+		if (_MaxLen == 0 || _CharFind == 0)
+			return _pStr1;
 
-		while (*pStr1 && (pStr1End - pStr1))
+		// _MaxLen can exceed the array size, so use a countdown instead of an end pointer.
+		umint nLeft = _MaxLen;
+		for (tf_CData1 *pStr1 = _pStr1;; ++pStr1)
 		{
+			tf_CData1 &Char = *pStr1;
+			bool bMatch;
 			if constexpr (sizeof(tf_CData1) > sizeof(tf_CData2))
-			{
-				if (*pStr1 - _CharFind == 0)
-					*pStr1 = _CharReplace;
-			}
+				bMatch = Char - _CharFind == 0;
 			else
-			{
-				if (_CharFind - *pStr1 == 0)
-					*pStr1 = _CharReplace;
-			}
+				bMatch = _CharFind - Char == 0;
 
-			++pStr1;
+			if (bMatch)
+				Char = _CharReplace;
+			else if (!Char)
+				break;
+
+			if (--nLeft == 0)
+				break;
 		}
+
 		return _pStr1;
 	}
 

@@ -122,33 +122,24 @@ namespace NMib::NStr
 	template <typename tf_CData1, typename tf_CData2>
 	constexpr inline_large typename TCChooseStrCompareType<tf_CData1, tf_CData2>::CType fg_StrCmpImpl(tf_CData1 const *_pStr1, tf_CData2 const *_pStr2, umint _MaxLen) noexcept
 	{
+		// _MaxLen can exceed either array size, so use it only as a count.
 		using CRetType = typename TCChooseStrCompareType<tf_CData1, tf_CData2>::CType;
 		using CData1 = NTraits::TCUnsigned<tf_CData1>;
 		using CData2 = NTraits::TCUnsigned<tf_CData2>;
-		CData1 const *pStr1 = (CData1 const *)_pStr1;
-		CData2 const *pStr2 = (CData2 const *)_pStr2;
 
-		CData1 const *pStr1End = pStr1 + _MaxLen;
-
-		while (*pStr1 && *pStr2)
+		for (umint iChar = 0; iChar < _MaxLen; ++iChar)
 		{
-			CRetType Ret0 = *pStr1;
-			CRetType Ret1 = *pStr2;
-			if (Ret0 != Ret1)
+			CRetType Ret0 = CData1(_pStr1[iChar]);
+			CRetType Ret1 = CData2(_pStr2[iChar]);
+			if (Ret0 != Ret1 || Ret0 == 0)
+			{
+				// A shared exit for mismatches and terminators lets the compiler vectorize comparisons of known-size buffers.
+				if (Ret0 == 0 || Ret1 == 0)
+					return Ret0 == Ret1 ? 0 : (Ret0 == 0 ? -1 : 1);
+
 				return (Ret0 - Ret1) << 1;
-
-			++pStr1;
-			++pStr2;
-
-			if (pStr1End - pStr1 <= 0)
-				return 0;
+			}
 		}
-
-		if ((*pStr1) && !(*pStr2))
-			return 1;
-
-		if (!(*pStr1) && (*pStr2))
-			return -1;
 
 		return 0;
 	}
@@ -335,34 +326,7 @@ namespace NMib::NStr
 	template <typename tf_CData1, typename tf_CData2>
 	constexpr inline_large typename TCChooseStrCompareType<tf_CData1, tf_CData2>::CType fg_StrCmpNoCaseImpl(tf_CData1 const *_pStr1, tf_CData2 const *_pStr2, umint _MaxLen) noexcept
 	{
-		using CRetType = typename TCChooseStrCompareType<tf_CData1, tf_CData2>::CType;
-		using CData1 = NTraits::TCUnsigned<tf_CData1>;
-		using CData2 = NTraits::TCUnsigned<tf_CData2>;
-		CData1 const *pStr1 = (CData1 const *)_pStr1;
-		CData2 const *pStr2 = (CData2 const *)_pStr2;
-		CData1 const *pStr1End = pStr1 + _MaxLen;
-
-		while (*pStr1 && *pStr2)
-		{
-			CRetType Ret0 = fg_CharLowerCase(*pStr1);
-			CRetType Ret1 = fg_CharLowerCase(*pStr2);
-
-			if (Ret0 != Ret1)
-				return (Ret0 - Ret1) << 1;
-
-			++pStr1;
-			++pStr2;
-			if (pStr1End - pStr1 <= 0)
-				return 0;
-		}
-
-		if ((*pStr1) && !(*pStr2))
-			return 1;
-
-		if (!(*pStr1) && (*pStr2))
-			return -1;
-
-		return 0;
+		return fg_StrCmpMaxLengthAware<true, false, false>(_pStr1, 0, _pStr2, 0, _MaxLen);
 	}
 
 	template <typename tf_CData1, typename tf_CData2>

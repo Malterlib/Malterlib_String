@@ -30,17 +30,16 @@ namespace NMib::NStr
 	{
 		using CData1 = NTraits::TCUnsigned<tf_CData1>;
 		CData1 *pStr = (CData1 *)_pStr;
-		CData1 const *pStrEnd = pStr + _MaxLen;
 
-		while (*pStr && pStr < pStrEnd)
+		// _MaxLen can exceed the array size, so it cannot be used as a pointer offset.
+		for (umint iChar = 0; iChar < _MaxLen && pStr[iChar]; ++iChar)
 		{
-			if (*pStr >= 'a' && *pStr <= 'z')
-				*pStr -= 0x20;
+			CData1 &Char = pStr[iChar];
+			if (Char >= 'a' && Char <= 'z')
+				Char -= 0x20;
 
-			if (*pStr >= 0xe0u && *pStr <= 0xfeu && *pStr != 0xf7u)
-				*pStr -= 0x20;
-
-			++pStr;
+			if (Char >= 0xe0u && Char <= 0xfeu && Char != 0xf7u)
+				Char -= 0x20;
 		}
 		return _pStr;
 	}
@@ -146,15 +145,14 @@ namespace NMib::NStr
 		using CData1 = NTraits::TCUnsigned<tf_CData1>;
 
 		CData1 *pStr = (CData1 *)_pStr;
-		CData1 const *pStrEnd = pStr + _MaxLen;
 
-		while (*pStr && pStr < pStrEnd)
+		for (umint iChar = 0; iChar < _MaxLen && pStr[iChar]; ++iChar)
 		{
-			if (*pStr >= 'A' && *pStr <= 'Z')
-				*pStr += 'a' - 'A';
-			if (*pStr >= 0xc0u && *pStr <= 0xdeu && *pStr != 0xd7u)
-				*pStr += 0xe0u - 0xc0u;
-			++pStr;
+			CData1 &Char = pStr[iChar];
+			if (Char >= 'A' && Char <= 'Z')
+				Char += 'a' - 'A';
+			if (Char >= 0xc0u && Char <= 0xdeu && Char != 0xd7u)
+				Char += 0xe0u - 0xc0u;
 		}
 
 		return _pStr;
