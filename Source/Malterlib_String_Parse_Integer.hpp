@@ -497,18 +497,21 @@ namespace NMib::NStr
 		using CData = NTraits::TCUnsigned<tf_CData>;
 
 		CData const *pParseStr = (CData const *)_pStr;
-		auto pEndStr = pParseStr + _MaxLen;
 		aint bFoundNum = false;
 
-		while (*pParseStr && pParseStr < pEndStr)
+		// _MaxLen bounds the count, and can be larger than the array, so no pointer is formed from it. The terminator ends the number
+		// as any character that isn't a digit does.
+		umint iChar = 0;
+		for (; iChar < _MaxLen; ++iChar)
 		{
+			CData Char = pParseStr[iChar];
 			aint Num;
-			if ((*pParseStr) >= '0' && (*pParseStr) <= '9')
-				Num = (*pParseStr) - '0';
-			else if ((*pParseStr) >= 'a' && (*pParseStr) <= 'f')
-				Num = ((*pParseStr) - 'a') + 10;
-			else if ((*pParseStr) >= 'A' && (*pParseStr) <= 'F')
-				Num = ((*pParseStr) - 'A') + 10;
+			if (Char >= '0' && Char <= '9')
+				Num = Char - '0';
+			else if (Char >= 'a' && Char <= 'f')
+				Num = (Char - 'a') + 10;
+			else if (Char >= 'A' && Char <= 'F')
+				Num = (Char - 'A') + 10;
 			else
 				break;
 
@@ -521,11 +524,9 @@ namespace NMib::NStr
 					DestNumber |= Num;
 			}
 			bFoundNum = true;
-
-			++pParseStr;
 		}
 
-		_pStr = (tf_CData const *)pParseStr;
+		_pStr += iChar;
 
 		if (bFoundNum)
 			return DestNumber;
