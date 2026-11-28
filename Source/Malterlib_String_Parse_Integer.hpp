@@ -89,18 +89,18 @@ namespace NMib::NStr
 							}
 							else
 							{
-								// Base 10
+								// Leave the first digit to be parsed using ParseMode.
 								SearchMode = 1;
 
-								--pParseStr;
+								continue;
 							}
 						}
 						else
 						{
-							// Base 10
+							// Leave the first digit to be parsed using ParseMode.
 							SearchMode = 1;
 
-							--pParseStr;
+							continue;
 						}
 					}
 					else

@@ -58,8 +58,11 @@ namespace NMib::NStr
 					}
 					else if (fg_CharIsNumber((*pParseStr)))
 					{
+						// Rewinding to reprocess this digit could form a pointer before the input.
 						SearchMode = 1;
-						--pParseStr;
+						DestNumber *= s_Ten;
+						DestNumber += fg_Convert<tf_CReturn>((*pParseStr) - '0');
+						bFoundNum = true;
 					}
 					else
 					{

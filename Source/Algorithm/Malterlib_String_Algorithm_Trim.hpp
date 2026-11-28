@@ -14,25 +14,24 @@ namespace NMib::NStr
 	template <typename tf_CData1, typename tf_CData2>
 	inline_small tf_CData1 *fg_StrTrimRight(tf_CData1 *_pStr1, tf_CData2 const *_pCharsToTrim)
 	{
-		tf_CData1 *pStr1 = _pStr1;
-		while (*pStr1)
-			++pStr1;
-		--pStr1;
+		// Keep pEnd one past the retained text so trimming the whole string stops at its start.
+		tf_CData1 *pEnd = _pStr1 + fg_StrLen(_pStr1);
 
-		while (pStr1 >= _pStr1)
+		while (pEnd != _pStr1)
 		{
+			tf_CData1 &Last = pEnd[-1];
 			tf_CData2 const *pCharsToTrim = _pCharsToTrim;
 
 			while (*pCharsToTrim)
 			{
 				if constexpr (sizeof(tf_CData1) > sizeof(tf_CData2))
 				{
-					if (*pStr1 - *pCharsToTrim == 0)
+					if (Last - *pCharsToTrim == 0)
 						break;
 				}
 				else
 				{
-					if (*pCharsToTrim - *pStr1 == 0)
+					if (*pCharsToTrim - Last == 0)
 						break;
 				}
 				++pCharsToTrim;
@@ -41,9 +40,9 @@ namespace NMib::NStr
 			if (!(*pCharsToTrim))
 				break;
 
-			*pStr1 = 0;
+			Last = 0;
 
-			--pStr1;
+			--pEnd;
 		}
 
 		return _pStr1;
