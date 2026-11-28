@@ -75,5 +75,21 @@ namespace
 		};
 	}
 
+	// char8_t has no widening traits. char16_t and wchar_t exercise the platform-dependent traits.
+	static_assert(NTraits::cIsSigned<TCChooseStrCompareType<char8_t, char8_t>::CType>);
+	static_assert(sizeof(TCChooseStrCompareType<char8_t, char8_t>::CType) > sizeof(char8_t));
+	static_assert(NTraits::cIsSigned<TCChooseStrCompareType<char16_t, char16_t>::CType>);
+	static_assert(sizeof(TCChooseStrCompareType<char16_t, char16_t>::CType) > sizeof(char16_t));
+	static_assert(NTraits::cIsSigned<TCChooseStrCompareType<wchar_t, wchar_t>::CType>);
+	static_assert(sizeof(TCChooseStrCompareType<wchar_t, wchar_t>::CType) > sizeof(wchar_t));
+	static_assert(fg_StrCmp(u8"abc", u8"abd") < 0);
+	static_assert(fg_StrCmp(u8"abd", u8"abc") > 0);
+	static_assert(fg_StrCmp(u8"abc", u8"abd", 3) < 0);
+	static_assert(fg_StrCmpNoCase(u8"abc", u8"ABD") < 0);
+	static_assert(fg_StrCmpNoCase(u8"abc", u8"ABD", 3) < 0);
+	static_assert(fg_StrCmpMaxLengthAware<false, true, true>(u8"abc", 3, u8"abd", 3, 3) < 0);
+	static_assert(fg_StrCmp(u"abc", u"abd") < 0);
+	static_assert(fg_StrCmp(u"abc", u"abd", 3) < 0);
+
 	DMibTestRegister(CCompare_Tests, Malterlib::String::Algorithm::Compare);
 }

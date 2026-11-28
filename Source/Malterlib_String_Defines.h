@@ -26,27 +26,31 @@ namespace NMib::NStr
 	using CWStrNonTracked = TCStr<CStrTraits_CWStrNonTracked>;
 	using CUStrNonTracked = TCStr<CStrTraits_CUStrNonTracked>;
 
+	// Choose a signed type by size so it can hold character differences even when an input type has no widening traits.
+	template <typename t_CData0, typename t_CData1>
+	using TCStrCompareTypeOfChars = NTraits::TCIntFromSize<2 * sizeof(NTraits::TCLargestType<t_CData0, t_CData1>)>;
+
 	template <typename t_CData0, typename t_CData1>
 	struct TCChooseStrCompareType
 	{
-		using CType = NTraits::TCSigned<NTraits::TCLargerType<NTraits::TCLargestType<t_CData0, t_CData1>>>;
+		using CType = TCStrCompareTypeOfChars<t_CData0, t_CData1>;
 	};
 
 	template <typename t_CData0, typename t_CData1>
 	struct TCChooseStrCompareType<t_CData0, TCStr<t_CData1>>
 	{
-		using CType = NTraits::TCSigned<NTraits::TCLargerType<NTraits::TCLargestType<t_CData0, typename TCStr<t_CData1>::CChar>>>;
+		using CType = TCStrCompareTypeOfChars<t_CData0, typename TCStr<t_CData1>::CChar>;
 	};
 
 	template <typename t_CData0, typename t_CData1>
 	struct TCChooseStrCompareType<TCStr<t_CData1>, t_CData0>
 	{
-		using CType = NTraits::TCSigned<NTraits::TCLargerType<NTraits::TCLargestType<t_CData0, typename TCStr<t_CData1>::CChar>>>;
+		using CType = TCStrCompareTypeOfChars<t_CData0, typename TCStr<t_CData1>::CChar>;
 	};
 
 	template <typename t_CData0, typename t_CData1>
 	struct TCChooseStrCompareType<TCStr<t_CData0>, TCStr<t_CData1>>
 	{
-		using CType = NTraits::TCSigned<NTraits::TCLargerType<NTraits::TCLargestType<typename TCStr<t_CData0>::CChar, typename TCStr<t_CData1>::CChar>>>;
+		using CType = TCStrCompareTypeOfChars<typename TCStr<t_CData0>::CChar, typename TCStr<t_CData1>::CChar>;
 	};
 }
