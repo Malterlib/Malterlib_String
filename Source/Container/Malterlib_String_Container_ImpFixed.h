@@ -39,7 +39,7 @@ namespace NMib::NStr
 		static constexpr umint mc_InvalidStrLen = ((umint(1) << (sizeof(umint) * 8 - 2))) - 1;
 		static constexpr bool mc_bAllocatesMemory = false;
 
-		umint m_Len;
+		mutable umint m_Len;
 		CChar m_Data[t_DataLen];
 	};
 }

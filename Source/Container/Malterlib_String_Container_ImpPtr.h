@@ -45,7 +45,7 @@ namespace NMib::NStr
 
 		CChar *m_pData;
 		umint m_MaxLen;
-		umint m_Len;
+		mutable umint m_Len;
 	};
 }
 

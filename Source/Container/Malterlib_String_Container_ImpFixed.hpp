@@ -71,7 +71,7 @@ namespace NMib::NStr
 	inline_medium aint TCStrImp_Fixed<t_CStrTraits, t_DataLen>::f_GetStrLen() const
 	{
 		if (m_Len == mc_InvalidStrLen)
-			const_cast<TCStrImp_Fixed *>(this)->m_Len = t_CStrTraits::fs_StrLen(m_Data);
+			m_Len = t_CStrTraits::fs_StrLen(m_Data);
 
 		return m_Len;
 	}
