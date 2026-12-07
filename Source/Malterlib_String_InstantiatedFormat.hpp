@@ -31,4 +31,7 @@ namespace NMib::NStr
 #endif
 
 	extern template struct TCStrFormatType_Float<TCFormat<CStrTraits_CStr>, 1, 11, 52, 0, fp64::CImplicitFloat, true, NTraits::TCIntFromSizeLarger<8>, true>;
+	extern template struct TCStrFormatType_Float<TCFormat<CStrTraits_CStr>, 1, 8, 23, 0, fp32::CImplicitFloat, true, NTraits::TCIntFromSizeLarger<4>, true>;
+	extern template struct TCStrFormatType_Float<TCFormat<CStrTraits_CStrNonTracked>, 1, 11, 52, 0, fp64::CImplicitFloat, true, NTraits::TCIntFromSizeLarger<8>, true>;
+	extern template struct TCStrFormatType_Float<TCFormat<CStrTraits_CStrNonTracked>, 1, 8, 23, 0, fp32::CImplicitFloat, true, NTraits::TCIntFromSizeLarger<4>, true>;
 }

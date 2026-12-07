@@ -5,6 +5,8 @@
 
 #include <Mib/Core/Core>
 
+#include "../Malterlib_String_FloatFormat.h"
+
 #ifdef DMibPCanDo_fp128
 #	include <Mib/Numeric/fp128>
 #endif
@@ -55,6 +57,8 @@ namespace NMib::NStr
 			};
 
 			inline_medium COptionsFloat();
+
+			static constexpr aint mc_MinDigitsRoundTrip = -3; // Set m_MinDigits to request the shortest digits for round-trip formatting.
 
 			uint32 m_bSign:1 = false;
 			uint32 m_FloatFormat:3 = EFloatFormat_Fixed;
@@ -110,8 +114,8 @@ namespace NMib::NStr
 		static constexpr bool mc_bNeedDestruct = !t_bReference;
 
 	private:
-		template <typename tf_COptions>
-		static inline_small void fsp_AddToStr(CString &_String, aint &_CurrentStrLen, tf_COptions &_Options, CFloat const &_Number);
+		static inline_always void fsp_AddToStr(CString &_String, aint &_CurrentStrLen, COptionsFloat const &_Options, CFloat const &_Number);
+		static inline_always void fsp_AddValueToStr(CString &_String, aint &_CurrentStrLen, COptionsFloat const &_Options, NPrivate::CStrFloatValue const &_Value);
 
 		inline static bool constexpr mcp_bTypeID = false;
 

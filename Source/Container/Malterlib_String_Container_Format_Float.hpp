@@ -285,7 +285,16 @@ namespace NMib::NStr
 						{
 						case 'B': _Args.m_Options.m_MinDigits = -2; break;
 						case 'S': _Args.m_Options.m_MinDigits = -1; break;
-						default: _Args.m_Options.m_MinDigits = _Option.f_GetData_aint_NotSigned(_Args.m_Formatter, aint(-1));
+						case 'R': _Args.m_Options.m_MinDigits = COptionsFloat::mc_MinDigitsRoundTrip; break;
+						default:
+							{
+								_Args.m_Options.m_MinDigits = _Option.f_GetData_aint_NotSigned(_Args.m_Formatter, aint(-1));
+
+								// An indirect fd argument can equal the internal code for fdr. Only the explicit option may select that mode.
+								if (_Args.m_Options.m_MinDigits == COptionsFloat::mc_MinDigitsRoundTrip)
+									_Args.m_Options.m_MinDigits = -1;
+							}
+							break;
 						}
 					}
 
@@ -387,588 +396,112 @@ namespace NMib::NStr
 		, typename t_CIntegerStorage
 		, bool t_bReference
 	>
-	template <typename tf_COptions>
-	inline_small void TCStrFormatType_Float<t_CFormatter, t_SignBits, t_ExponentBits, t_MantissaBits, t_PaddingBits, t_CImplicitFloat, t_bDummyOptimize, t_CIntegerStorage, t_bReference>
-		::fsp_AddToStr(CString &_String, aint &_CurrentStrLen, tf_COptions &_Options, CFloat const &_Number)
+	inline_always void TCStrFormatType_Float<t_CFormatter, t_SignBits, t_ExponentBits, t_MantissaBits, t_PaddingBits, t_CImplicitFloat, t_bDummyOptimize, t_CIntegerStorage, t_bReference>
+		::fsp_AddToStr(CString &_String, aint &_CurrentStrLen, COptionsFloat const &_Options, CFloat const &_Number)
 	{
-		CFloat Number = _Number;
-		bool bOptionsSign = _Options.m_bSign;
+		static_assert(int(COptionsFloat::EFloatFormat_Fixed) == int(NPrivate::EStrFloatNotation_Fixed));
+		static_assert(int(COptionsFloat::EFloatFormat_Exponent) == int(NPrivate::EStrFloatNotation_Exponent));
+		static_assert(int(COptionsFloat::EFloatFormat_ExponentLowerCase) == int(NPrivate::EStrFloatNotation_ExponentLowerCase));
+		static_assert(int(COptionsFloat::EFloatFormat_Shortest) == int(NPrivate::EStrFloatNotation_Shortest));
+		static_assert(int(COptionsFloat::EFloatFormat_ShortestLowerCase) == int(NPrivate::EStrFloatNotation_ShortestLowerCase));
+		static_assert(COptionsFloat::mc_MinDigitsRoundTrip == NPrivate::CStrFloatFormat::mc_MinDigitsRoundTrip);
+
+		NPrivate::CStrFloatValue Value;
+		if constexpr (NPrivate::gc_bStrFloatBigSignificand<CFloat>)
+		{
+			NPrivate::CStrBigUnsigned Significand;
+			NPrivate::fg_StrFloatValue(_Number, &Significand, Value);
+			fsp_AddValueToStr(_String, _CurrentStrLen, _Options, Value);
+		}
+		else
+		{
+			NPrivate::fg_StrFloatValue(_Number, nullptr, Value);
+			fsp_AddValueToStr(_String, _CurrentStrLen, _Options, Value);
+		}
+	}
+
+	template
+	<
+		typename t_CFormatter
+		, aint t_SignBits
+		, aint t_ExponentBits
+		, aint t_MantissaBits
+		, aint t_PaddingBits
+		, typename t_CImplicitFloat
+		, bool t_bDummyOptimize
+		, typename t_CIntegerStorage
+		, bool t_bReference
+	>
+	inline_always void TCStrFormatType_Float<t_CFormatter, t_SignBits, t_ExponentBits, t_MantissaBits, t_PaddingBits, t_CImplicitFloat, t_bDummyOptimize, t_CIntegerStorage, t_bReference>
+		::fsp_AddValueToStr(CString &_String, aint &_CurrentStrLen, COptionsFloat const &_Options, NPrivate::CStrFloatValue const &_Value)
+	{
+		constexpr NPrivate::CStrFloatType const &c_Type = NPrivate::gc_StrFloatType<CFloat>;
+
+		NPrivate::CStrFloatFormat Format;
+		Format.m_MinDigits = _Options.m_MinDigits;
+		Format.m_MaxDigits = _Options.m_MaxDigits;
+		Format.m_MinDecimals = _Options.m_MinDecimals;
+		Format.m_MaxDecimals = _Options.m_MaxDecimals;
+		Format.m_Notation = _Options.m_FloatFormat;
+		Format.m_bSign = _Options.m_bSign;
+		Format.m_bShowInfinity = _Options.m_bShowInf;
+		Format.m_bShowNaN = _Options.m_bShowNaN;
+		Format.m_bShowSubnormal = _Options.m_bShowDenormalized;
+		Format.m_bFractionOnly = _Options.m_bFractionOnly;
+		Format.m_bRemoveTrailingZeros = _Options.m_bAutoRemoveDigits;
+
+		// The buffer fits even the smallest fp64 subnormal in fixed notation with the default precision.
+		constexpr umint c_StackCapacity = 512;
+		ch8 Digits[c_Type.m_MaxDigits];
+		ch8 StackText[c_StackCapacity];
 		aint SubStrStart = 0;
-		if (Number.f_GetSignBits() != 0)
+		umint Length = NPrivate::fg_StrFloatFormat(_Value, c_Type, Format, Digits, StackText, c_StackCapacity, SubStrStart);
+
+		ch8 *pText = StackText;
+		ch8 *pAllocated = nullptr;
+		if (Length > c_StackCapacity)
 		{
-			SubStrStart = 1;
-			bOptionsSign = true;
-			Number = -Number;
+			pAllocated = pText = DMibNew ch8[Length];
+			Length = NPrivate::fg_StrFloatFormat(_Value, c_Type, Format, Digits, pText, Length, SubStrStart);
 		}
 
-		bool bRemoveDigits = _Options.m_bAutoRemoveDigits;
-		if (_Options.m_FloatFormat == COptionsFloat::EFloatFormat_Shortest || _Options.m_FloatFormat == COptionsFloat::EFloatFormat_ShortestLowerCase)
-		{
-			if (_Options.m_MinDigits > 0)
-				_Options.m_MinDigits = -1;
-			if (_Options.m_MinDecimals > 0)
-				_Options.m_MinDecimals = -1;
-		}
-
-		if (_Options.m_FloatFormat == COptionsFloat::EFloatFormat_Exponent || _Options.m_FloatFormat == COptionsFloat::EFloatFormat_ExponentLowerCase)
-		{
-			if (_Options.m_MinDecimals > 0)
+		auto Cleanup = g_OnScopeExit / [&]
 			{
-				_Options.m_MinDigits = _Options.m_MinDecimals + 1;
-				_Options.m_MinDecimals = -1;
+				if (pAllocated)
+					delete [] pAllocated;
 			}
-			if (_Options.m_MaxDecimals > 0)
+		;
+
+		auto fAdd = [&](CChar const *_pText) inline_always_lambda
 			{
-				_Options.m_MaxDigits = _Options.m_MinDecimals + 1;
-				_Options.m_MaxDecimals = -1;
-			}
-		}
-
-		CInteger Mantissa = Number.f_GetMantissa();
-		CInteger Exponent = Number.f_GetExponent();
-
-		CUnsignedInteger FormatNumber = 0;
-
-		aint nDigits = _Options.m_MaxDigits;
-		if (nDigits < 0)
-			nDigits = _Options.m_MinDigits;
-		aint nDecimals = _Options.m_MaxDecimals;
-		if (nDecimals < 0)
-			nDecimals = _Options.m_MinDecimals;
-
-		CInteger DecimalDisplacementFloat = 0;
-		CInteger DecimalDisplacementConstFloat = 0;
-
-		if (!Number.f_IsInvalid() && Number != CFloat::fs_Zero())
-		{
-			DecimalDisplacementConstFloat = ((NMib::fg_Convert<CFloat>(aint(CFloat::mc_MantissaBits)) * CFloat::fs_Log10_2() - CFloat::fs_One())).f_ToInt();
-			// (((CFloat::mc_StorageBits - 1) * 100) / 302) - 2;
-
-			if (nDigits > 0 && NMib::fg_Convert<CInteger>(nDigits - 1) < DecimalDisplacementConstFloat)
-				DecimalDisplacementConstFloat = NMib::fg_Convert<CInteger>(nDigits - 1);
-			else if (nDigits == -2)
-			{
-				DecimalDisplacementConstFloat = ((NMib::fg_Convert<CFloat>(aint(CFloat::mc_StorageBits)) * CFloat::fs_Log10_2()).f_Floor() - CFloat::fs_One()).f_ToInt();
-				// (((CFloat::mc_StorageBits - 1) * 100) / 302) - 2;
-			}
-			else
-			{
-				DecimalDisplacementConstFloat = ((NMib::fg_Convert<CFloat>(aint(CFloat::mc_MantissaBits)) * CFloat::fs_Log10_2() - CFloat::fs_One())).f_ToInt();
-				// (((CFloat::mc_StorageBits - 1) * 100) / 302) - 2;
-			}
-
-#if 1
-			DecimalDisplacementFloat = -(Number.f_Log10().f_Floor().f_ToInt());
-#elif 1
-			CFloat Temp = Number;
-			Temp.f_SetExponent(0);
-			if (Number.f_IsDenormalized())
-				Temp -= CFloat::fs_One();
-			Temp = Temp.f_Log10();
-			DecimalDisplacementFloat = (NMib::fg_Convert<CFloat>(-Exponent) * CFloat::fs_Log10_2() - Temp).f_ToIntRoundTowardZero();
-#else
-			DecimalDisplacementFloat = (NMib::fg_Convert<CFloat>(-Exponent) * CFloat::fs_Log10_2()).f_ToIntRoundTowardZero();
-			CFloat TempFloat = (Number * NMib::fg_Convert<CFloat>(DecimalDisplacementFloat).f_Exp10());
-			if (TempFloat >= NMib::fg_Convert<CFloat>(10))
-				--DecimalDisplacementFloat;
-#endif
-
-			if (nDecimals >= 0 && DecimalDisplacementFloat + DecimalDisplacementConstFloat > NMib::fg_Convert<CInteger>(nDecimals))
-				DecimalDisplacementConstFloat = fg_Min(DecimalDisplacementConstFloat, NMib::fg_Convert<CInteger>(nDecimals) - DecimalDisplacementFloat);
-
-			if (((Exponent < 0) || Mantissa != 0))
-			{
-				CInteger TempDisplacement = DecimalDisplacementConstFloat + DecimalDisplacementFloat;
-				// Do this in two stages to be able to multiply up denormalized numbers
-				CFloat FloatFormat = Number;
-#if 1
-				CFloat Pow = NMib::fg_Convert<CFloat>(TempDisplacement).f_Exp10();
-				if (!Pow.f_IsInfinity())
-					FloatFormat *= Pow;
+				if (_Options.m_bSimpleAlign)
+					CSuper::fs_AddSubStrToStrSimple(_String, _CurrentStrLen, _Options, _pText, Length);
 				else
-				{
-					CInteger DisplacementPerTime = TempDisplacement / 2;
-					while (DisplacementPerTime != 0)
-					{
-						Pow = NMib::fg_Convert<CFloat>(DisplacementPerTime).f_Exp10();
-						if (!Pow.f_IsInfinity())
-							break;
-						DisplacementPerTime /= 2;
-					}
-					auto Zero = CInteger(0);
-					for (CInteger WholeDisplacement = TempDisplacement; WholeDisplacement > Zero;)
-					{
-						CInteger ThisTime = fg_Min(DisplacementPerTime, WholeDisplacement);
-						FloatFormat *= NMib::fg_Convert<CFloat>(ThisTime).f_Exp10();
-						WholeDisplacement -= ThisTime;
-					}
-				}
-#else
-				auto Zero = CInteger(0);
-				for (CInteger i = TempDisplacement; i < Zero; ++i)
-					FloatFormat *= CFloat(fp32(0.1f));
-				for (CInteger i = 0; i < TempDisplacement; ++i)
-					FloatFormat *= CFloat(fp32(10.0f));
-#endif
-				FormatNumber = (FloatFormat).f_ToUnsignedIntRound();
+					CSuper::fs_AddSubStrToStr(_String, _CurrentStrLen, _Options, _pText, Length, SubStrStart);
 			}
-		}
+		;
 
-		aint DecimalDisplacementConst = NMib::fg_Convert<aint>(DecimalDisplacementConstFloat);
-		aint DecimalDisplacement = NMib::fg_Convert<aint>((DecimalDisplacementConstFloat + DecimalDisplacementFloat) - DecimalDisplacementConst);
-
-		if (DecimalDisplacement > 10000)
-			_Options.m_FloatFormat = COptionsFloat::EFloatFormat_Exponent;
-
+		if constexpr (sizeof(CChar) == sizeof(ch8))
+			fAdd(reinterpret_cast<CChar const *>(pText));
+		else
 		{
-			// Make a temporary buffer that can
-			static constexpr CChar c_NumberCharAdd = '0';
-			static constexpr umint c_NumTempChar
-				= ((fg_MaxConstexpr(sizeof(Exponent), sizeof(FormatNumber)) * 8) / 3) // Approximation of log10(2) * nBits
-				+ 1 // +- Sign
-			;
-			CChar TempStr[c_NumTempChar];
-			CChar *pStrPlace = TempStr + c_NumTempChar - 1;
+			CChar StackCharacters[c_StackCapacity];
+			CChar *pCharacters = StackCharacters;
+			CChar *pAllocatedCharacters = nullptr;
+			if (Length > c_StackCapacity)
+				pAllocatedCharacters = pCharacters = DMibNew CChar[Length];
 
-			// *(pStrPlace--) = 0;
-			if (FormatNumber != 0)
-			{
-				while (FormatNumber != 0)
+			auto CleanupCharacters = g_OnScopeExit / [&]
 				{
-					auto Modulu = FormatNumber % 10;
-					FormatNumber /= 10;
-
-					CChar InterNum = NMib::fg_Convert<CChar>(Modulu);
-					*(pStrPlace--) = c_NumberCharAdd + InterNum;
-				}
-			}
-			else
-				*(pStrPlace--) = '0';
-
-			aint nRemoved = 0;
-			if (bRemoveDigits && Number != CFloat::fs_Zero())
-			{
-				// Automaticly remove digits not needed
-				CChar *pZero = TempStr + c_NumTempChar - 1;
-				while (pZero != pStrPlace && *pZero == '0')
-				{
-					--pZero;
-					--DecimalDisplacementConst;
-					nRemoved++;
-				}
-			}
-
-			aint NumberSize = aint(c_NumTempChar) - ((pStrPlace - TempStr) + 1) - nRemoved;
-			aint DecimalPlacement = NumberSize - (DecimalDisplacement + DecimalDisplacementConst);
-
-			static constexpr umint c_nNeededCharacters
-				= c_NumTempChar // The number
-				+ (sizeof(Exponent) * 8) / 3
-				+ 32 // Extra space
-			;
-
-			static constexpr umint c_NumTempChar2 = c_nNeededCharacters;
-			static constexpr umint c_NumTempCharReal = c_NumTempChar2 > 1024 ? 1 : c_NumTempChar2;
-
-			if (_Options.m_FloatFormat == COptionsFloat::EFloatFormat_Shortest || _Options.m_FloatFormat == COptionsFloat::EFloatFormat_ShortestLowerCase)
-			{
-				if (DecimalPlacement < 0 || DecimalPlacement > (NumberSize + 3))
-					_Options.m_FloatFormat -= 2;
-			}
-
-			umint nRealNeeded = 0;
-			{
-				if (bOptionsSign)
-					nRealNeeded += 1;
-
-				if (Number.f_IsNan())
-					nRealNeeded += 4;
-				else if (Number.f_IsInfinity())
-					nRealNeeded += 3;
-				else if (_Options.m_FloatFormat == COptionsFloat::EFloatFormat_Exponent || _Options.m_FloatFormat == COptionsFloat::EFloatFormat_ExponentLowerCase)
-				{
-					nRealNeeded += NumberSize;
-					nRealNeeded += 1; // .
-					nRealNeeded += 1; // e/E
-
-					CInteger Exponent10 = DecimalPlacement - 1;
-
-					if (Exponent10 != 0)
-					{
-						nRealNeeded += ((sizeof(Exponent) * 8) / 3); // Approximation of log10(2) * nBits
-						nRealNeeded += 1; // +/-
-					}
-					else
-						nRealNeeded += 1; // 0
-				}
-				else
-				{
-					if (DecimalPlacement > NumberSize)
-					{
-						nRealNeeded += fg_Max(NumberSize, DecimalPlacement);
-
-						if (_Options.m_MinDecimals > 0)
-						{
-							nRealNeeded += 1; // .
-							nRealNeeded += _Options.m_MinDecimals;
-						}
-						else if (_Options.m_MinDigits > 0)
-						{
-							if (_Options.m_MinDigits > DecimalPlacement)
-							{
-								nRealNeeded += 1; // .
-								nRealNeeded += _Options.m_MinDigits - DecimalPlacement;
-							}
-						}
-						else if (_Options.m_MinDecimals < 0 && _Options.m_MinDigits < 0)
-							nRealNeeded += 2; // .0
-					}
-					else if (DecimalPlacement < 0)
-					{
-						nRealNeeded += 1; // 0
-						if (NumberSize == 0) // Can only happen with Min decimals >= 0
-						{
-							if (_Options.m_MinDecimals > 0)
-							{
-								nRealNeeded += 1; // .
-								nRealNeeded += _Options.m_MinDecimals;
-							}
-						}
-						else
-						{
-							nRealNeeded += 1; // .
-							nRealNeeded += -DecimalPlacement;
-							nRealNeeded += NumberSize;
-
-							if (_Options.m_MinDecimals >= 0)
-							{
-								if (_Options.m_MinDecimals > (NumberSize - DecimalPlacement))
-									nRealNeeded += _Options.m_MinDecimals - (NumberSize - DecimalPlacement);
-							}
-							else if (_Options.m_MinDigits >= 0)
-							{
-								if (_Options.m_MinDigits > NumberSize)
-									nRealNeeded += _Options.m_MinDigits - NumberSize;
-							}
-						}
-					}
-					else
-					{
-						nRealNeeded += fg_Max(DecimalPlacement, 1);
-						if (_Options.m_MinDecimals > 0)
-						{
-							nRealNeeded += 1;
-							if (NumberSize > DecimalPlacement)
-								nRealNeeded += NumberSize - DecimalPlacement;
-							if (_Options.m_MinDecimals > (NumberSize - DecimalPlacement))
-								nRealNeeded += _Options.m_MinDecimals - (NumberSize - DecimalPlacement);
-						}
-						else if (_Options.m_MinDigits > 0)
-						{
-							if (NumberSize > DecimalPlacement || _Options.m_MinDigits > NumberSize)
-							{
-								nRealNeeded += 1; // .
-								if (NumberSize > DecimalPlacement)
-									nRealNeeded += NumberSize - DecimalPlacement;
-								if (_Options.m_MinDigits > NumberSize)
-									nRealNeeded += _Options.m_MinDigits - NumberSize;
-							}
-						}
-						else
-						{
-							if (DecimalPlacement == NumberSize)
-							{
-								if (_Options.m_MinDecimals < 0 && _Options.m_MinDigits < 0)
-									nRealNeeded += 2; // .0
-							}
-							else
-							{
-								nRealNeeded += 1; // .
-								if (NumberSize > DecimalPlacement)
-									nRealNeeded += NumberSize - DecimalPlacement;
-							}
-						}
-					}
-				}
-
-				if (_Options.m_bShowDenormalized && Number.f_IsDenormalized())
-					nRealNeeded += 7; // #denorm
-			}
-
-			CChar *pAlloc = nullptr;
-			CChar TempStr2[c_NumTempCharReal];
-			CChar *pDestStart;
-			umint nDest = c_NumTempCharReal;
-			if (nRealNeeded > c_NumTempCharReal)
-			{
-				nDest = nRealNeeded;
-				pAlloc = pDestStart = DMibNew CChar[nRealNeeded];
-			}
-			else
-				pDestStart = TempStr2;
-
-			auto Cleanup = g_OnScopeExit / [&]
-				{
-					if (pAlloc)
-						delete [] pAlloc;
+					if (pAllocatedCharacters)
+						delete [] pAllocatedCharacters;
 				}
 			;
 
-			CChar * const pDestStartConst = pDestStart;
+			for (umint iCharacter = 0; iCharacter < Length; ++iCharacter)
+				pCharacters[iCharacter] = CChar(pText[iCharacter]);
 
-			CChar *pSourceStr = pStrPlace + 1;
-			CChar *pDest = pDestStart;
-			CChar *pDestEnd = pDest + nDest;
-			(void)pDestEnd;
-
-			auto fOutput = [&](CChar _Chararter)
-				{
-					DMibFastCheck(pDest < pDestEnd);
-					*pDest = _Chararter;
-					++pDest;
-				}
-			;
-
-			if (bOptionsSign)
-			{
-				if (SubStrStart)
-					fOutput('-');
-				else
-					fOutput('+');
-			}
-
-			if (Number.f_IsNan())
-			{
-				if (_Options.m_bShowNaN)
-				{
-					if (Number.f_IsQNan())
-					{
-						fOutput('Q');
-						fOutput('N');
-						fOutput('a');
-						fOutput('N');
-					}
-					else
-					{
-						fOutput('S');
-						fOutput('N');
-						fOutput('a');
-						fOutput('N');
-					}
-				}
-				else
-				{
-					fOutput('0');
-					fOutput('.');
-					fOutput('0');
-				}
-			}
-			else if (Number.f_IsInfinity())
-			{
-				if (_Options.m_bShowInf)
-				{
-					fOutput('I');
-					fOutput('n');
-					fOutput('f');
-				}
-				else
-				{
-					fOutput('0');
-					fOutput('.');
-					fOutput('0');
-				}
-			}
-			else if (_Options.m_FloatFormat == COptionsFloat::EFloatFormat_Exponent || _Options.m_FloatFormat == COptionsFloat::EFloatFormat_ExponentLowerCase)
-			{
-				fOutput(pSourceStr[0]);
-
-				if (NumberSize > 1)
-				{
-					fOutput('.');
-
-					for (aint iDigit = 1; iDigit < NumberSize; ++iDigit)
-						fOutput(pSourceStr[iDigit]);
-					if (NumberSize == 0)
-						fOutput('0');
-				}
-				if (_Options.m_FloatFormat == COptionsFloat::EFloatFormat_ExponentLowerCase)
-					fOutput('e');
-				else
-					fOutput('E');
-
-				CInteger Exponent10 = DecimalPlacement - 1;
-
-				if (Exponent10 != 0)
-				{
-					bool bSigned = false;
-					bool bSign = bOptionsSign;
-					if (Exponent10 < 0)
-					{
-						bSign = true;
-						bSigned = true;
-						Exponent10 = -Exponent10;
-					}
-
-					CChar *pStrPlace = TempStr + c_NumTempChar - 1;
-					while (Exponent10 != 0)
-					{
-						CChar InterNum = fg_Convert<CChar>(Exponent10 % 10);
-						*(pStrPlace--) = c_NumberCharAdd + InterNum;
-
-						Exponent10 /= 10;
-					}
-
-					if (bSign)
-					{
-						if (bSigned)
-							*(pStrPlace--) = '-';
-						else
-							*(pStrPlace--) = '+';
-					}
-
-					aint NumberSize = c_NumTempChar - ((pStrPlace - TempStr) + 1);
-
-					CChar *pSourceStr = pStrPlace + 1;
-					for (aint iDigit = 0; iDigit < NumberSize; ++iDigit)
-						fOutput(pSourceStr[iDigit]);
-				}
-				else
-					fOutput('0');
-			}
-			else
-			{
-				if (DecimalPlacement > NumberSize)
-				{
-					for (aint iDigit = 0; iDigit < NumberSize; ++iDigit)
-						fOutput(pSourceStr[iDigit]);
-					for (aint iDigit = NumberSize; iDigit < DecimalPlacement; ++iDigit)
-						fOutput('0');
-
-					if (_Options.m_MinDecimals > 0)
-					{
-						fOutput('.');
-						for (aint iDigit = 0; iDigit < _Options.m_MinDecimals; ++iDigit)
-							fOutput('0');
-					}
-					else if (_Options.m_MinDigits > 0)
-					{
-						if (_Options.m_MinDigits > DecimalPlacement)
-						{
-							fOutput('.');
-							for (aint iDigit = DecimalPlacement; iDigit < _Options.m_MinDigits; ++iDigit)
-								fOutput('0');
-						}
-					}
-					else if (_Options.m_MinDecimals < 0 && _Options.m_MinDigits < 0)
-					{
-						fOutput('.');
-						fOutput('0');
-					}
-				}
-				else if (DecimalPlacement < 0)
-				{
-					fOutput('0');
-					if (NumberSize == 0) // Can only happen with Min decimals >= 0
-					{
-						if (_Options.m_MinDecimals > 0)
-						{
-							fOutput('.');
-							for (aint iDigit = 0; iDigit < _Options.m_MinDecimals; ++iDigit)
-								fOutput('0');
-						}
-					}
-					else
-					{
-						fOutput('.');
-						for (aint iDigit = DecimalPlacement; iDigit < 0; ++iDigit)
-							fOutput('0');
-						for (aint iDigit = 0; iDigit < NumberSize; ++iDigit)
-							fOutput(pSourceStr[iDigit]);
-
-						if (_Options.m_MinDecimals >= 0)
-						{
-							for (aint iDigit = NumberSize - DecimalPlacement; iDigit < _Options.m_MinDecimals; ++iDigit)
-								fOutput('0');
-						}
-						else if (_Options.m_MinDigits >= 0)
-						{
-							for (aint iDigit = NumberSize; iDigit < _Options.m_MinDigits; ++iDigit)
-								fOutput('0');
-						}
-					}
-				}
-				else
-				{
-					for (aint iDigit = 0; iDigit < DecimalPlacement; ++iDigit)
-						fOutput(pSourceStr[iDigit]);
-					if (DecimalPlacement == 0)
-						fOutput('0');
-					if (_Options.m_MinDecimals > 0)
-					{
-						fOutput('.');
-						for (aint iDigit = DecimalPlacement; iDigit < NumberSize; ++iDigit)
-							fOutput(pSourceStr[iDigit]);
-						for (aint iDigit = NumberSize - DecimalPlacement; iDigit < _Options.m_MinDecimals; ++iDigit)
-							fOutput('0');
-					}
-					else if (_Options.m_MinDigits > 0)
-					{
-						if (NumberSize > DecimalPlacement || _Options.m_MinDigits > NumberSize)
-						{
-							fOutput('.');
-							for (aint iDigit = DecimalPlacement; iDigit < NumberSize; ++iDigit)
-								fOutput(pSourceStr[iDigit]);
-							for (aint iDigit = NumberSize; iDigit < _Options.m_MinDigits; ++iDigit)
-								fOutput('0');
-						}
-					}
-					else
-					{
-						if (DecimalPlacement == NumberSize)
-						{
-							if (_Options.m_MinDecimals < 0 && _Options.m_MinDigits < 0)
-							{
-								fOutput('.');
-								fOutput('0');
-							}
-						}
-						else
-						{
-							fOutput('.');
-							for (aint iDigit = DecimalPlacement; iDigit < NumberSize; ++iDigit)
-								fOutput(pSourceStr[iDigit]);
-						}
-					}
-				}
-
-				if (_Options.m_bFractionOnly)
-				{
-					// Parse away fraction
-					while (*pDestStart && *pDestStart != '.')
-						++pDestStart;
-					if (*pDestStart == '.')
-						++pDestStart;
-				}
-			}
-
-			if (_Options.m_bShowDenormalized && Number.f_IsDenormalized())
-			{
-				fOutput('#');
-				fOutput('d');
-				fOutput('e');
-				fOutput('n');
-				fOutput('o');
-				fOutput('r');
-				fOutput('m');
-			}
-			umint nOutput = pDest - pDestStartConst;
-			(void)nOutput;
-			DMibFastCheck(nRealNeeded >= nOutput);
-
-			if (_Options.m_bSimpleAlign)
-				CSuper::fs_AddSubStrToStrSimple(_String, _CurrentStrLen, _Options, pDestStart, pDest - pDestStart);
-			else
-				CSuper::fs_AddSubStrToStr(_String, _CurrentStrLen, _Options, pDestStart, pDest - pDestStart, SubStrStart);
+			fAdd(pCharacters);
 		}
 	}
 

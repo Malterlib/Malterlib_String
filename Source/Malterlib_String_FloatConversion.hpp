@@ -408,6 +408,318 @@ namespace NMib::NStr::NPrivate
 		return Result;
 	}
 
+	// Subnormals share the exponent of the smallest normal value. Clamp the unbiased exponent to ±2^62 for wider fields.
+	template <typename tf_CFloat>
+	int64 fg_StrFloatUnbiasedExponent(typename tf_CFloat::CUnsignedInteger const &_Field)
+	{
+		using CUnsignedInteger = typename tf_CFloat::CUnsignedInteger;
+
+		if constexpr (tf_CFloat::mc_ExponentBits <= gc_StrFloatMaxWorkingExponentBits)
+		{
+			constexpr int64 c_Bias = (int64(1) << (tf_CFloat::mc_ExponentBits - 1)) - 1;
+
+			return fg_Max(int64(uint64(_Field)), int64(1)) - c_Bias;
+		}
+		else
+		{
+			constexpr uint64 c_Limit = uint64(1) << 62;
+
+			CUnsignedInteger Bias = (CUnsignedInteger(1) << umint(tf_CFloat::mc_ExponentBits - 1)) - CUnsignedInteger(1);
+			CUnsignedInteger Field = _Field == CUnsignedInteger(0) ? CUnsignedInteger(1) : _Field;
+			if (Field >= Bias)
+			{
+				CUnsignedInteger Difference = Field - Bias;
+				return Difference >= CUnsignedInteger(c_Limit) ? int64(c_Limit) : int64(uint64(Difference));
+			}
+
+			CUnsignedInteger Difference = Bias - Field;
+			return Difference >= CUnsignedInteger(c_Limit) ? -int64(c_Limit) : -int64(uint64(Difference));
+		}
+	}
+
+	// This computes floor(_Exponent2 * log10(2)) for |_Exponent2| <= 5000.
+	constexpr int64 fg_StrFloorLog10Pow2(int64 _Exponent2)
+	{
+		return (_Exponent2 * 661971961083) >> 41;
+	}
+
+	// This computes floor(log10(3/4 * 2^_Exponent2)) for |_Exponent2| <= 5000.
+	constexpr int64 fg_StrFloorLog10ThreeQuartersPow2(int64 _Exponent2)
+	{
+		return (_Exponent2 * 661971961083 - 274743187321) >> 41;
+	}
+
+	// This computes floor(_Exponent10 * log2(10)) for |_Exponent10| <= 5000.
+	constexpr int64 fg_StrFloorLog2Pow10(int64 _Exponent10)
+	{
+		return (_Exponent10 * 913124641741) >> 38;
+	}
+
+	// The 64-bit path needs room for the implicit bit, two bits for the midpoints and up to four more bits to scale the interval.
+	constexpr CStrFloatShortestTraits fg_StrFloatShortestTraits(int64 _MantissaBits, int64 _ExponentBits)
+	{
+		CStrFloatShortestTraits Traits;
+		if (_MantissaBits + 7 > 64 || _ExponentBits > 11)
+			return Traits;
+
+		int64 Bias = (int64(1) << (_ExponentBits - 1)) - 1;
+		int64 MaxExponent2 = (int64(1) << _ExponentBits) - 2 - Bias - _MantissaBits;
+		Traits.m_MantissaBits = _MantissaBits;
+		Traits.m_MinExponent2 = 1 - Bias - _MantissaBits;
+		Traits.m_SmallestPowerOfTen = -fg_StrFloorLog10Pow2(MaxExponent2);
+		Traits.m_LargestPowerOfTen = -fg_StrFloorLog10ThreeQuartersPow2(Traits.m_MinExponent2);
+
+		// The scaled bounds are below 2^(_MantissaBits + 7). Allow for the relative error of the table (below 2^-126) and for
+		// truncating the product to 64 fractional bits.
+		Traits.m_Margin = (_MantissaBits > 51 ? uint64(1) << (_MantissaBits - 51) : uint64(1)) + 2;
+		Traits.m_bApplies = Traits.m_SmallestPowerOfTen >= gc_StrSmallestPowerOfFive && Traits.m_LargestPowerOfTen <= gc_StrLargestPowerOfFive;
+
+		return Traits;
+	}
+
+	template <typename t_CFloat>
+	constexpr CStrFloatShortestTraits gc_StrFloatShortestTraits = fg_StrFloatShortestTraits(t_CFloat::mc_MantissaBits, t_CFloat::mc_ExponentBits);
+
+	static_assert(fg_StrFloatShortestTraits(52, 11).m_SmallestPowerOfTen == -292 && fg_StrFloatShortestTraits(52, 11).m_LargestPowerOfTen == 324);
+	static_assert(fg_StrFloatShortestTraits(23, 8).m_SmallestPowerOfTen == -31 && fg_StrFloatShortestTraits(23, 8).m_LargestPowerOfTen == 45);
+	static_assert(fg_StrFloatShortestTraits(57, 11).m_bApplies);
+
+	constexpr CStrPowersOfFiveInverse64::CStrPowersOfFiveInverse64()
+		: m_Inverses{}
+		, m_MaxQuotients{}
+	{
+		uint64 Inverse = 1;
+		uint64 Power = 1;
+		for (umint iPower = 0; iPower < mc_nPowers; ++iPower)
+		{
+			m_Inverses[iPower] = Inverse;
+			m_MaxQuotients[iPower] = ~uint64(0) / Power;
+			Inverse *= 0xcccccccccccccccd;
+			Power *= 5;
+		}
+	}
+
+	constexpr CStrPowersOfFiveInverse64 gc_StrPowersOfFiveInverse64{};
+
+	constexpr CStrDecimalDigitPairs::CStrDecimalDigitPairs()
+		: m_Digits{}
+	{
+		for (umint iPair = 0; iPair < 100; ++iPair)
+		{
+			m_Digits[iPair * 2] = ch8('0' + iPair / 10);
+			m_Digits[iPair * 2 + 1] = ch8('0' + iPair % 10);
+		}
+	}
+
+	constexpr CStrDecimalDigitPairs gc_StrDecimalDigitPairs{};
+
+	// Zero has a count of zero here. Callers that print zero must allow one digit.
+	inline_always aint fg_StrDecimalDigitCount(uint64 _Value)
+	{
+		aint nDigits = aint(((fg_GetHighestBitSet(_Value) + 1) * 1233) >> 12);
+		return nDigits + (_Value >= gc_StrPowersOfTen64[nDigits] ? 1 : 0);
+	}
+
+	// o_pDigitsEnd points just past the last digit. Zero writes one digit.
+	inline_always void fg_StrWriteDecimalDigits(uint64 _Value, ch8 *o_pDigitsEnd)
+	{
+		ch8 *pDigit = o_pDigitsEnd;
+		while (_Value >= 100)
+		{
+			umint Pair = umint(_Value % 100) * 2;
+			_Value /= 100;
+			pDigit -= 2;
+			pDigit[0] = gc_StrDecimalDigitPairs.m_Digits[Pair];
+			pDigit[1] = gc_StrDecimalDigitPairs.m_Digits[Pair + 1];
+		}
+
+		if (_Value >= 10)
+		{
+			umint Pair = umint(_Value) * 2;
+			pDigit[-2] = gc_StrDecimalDigitPairs.m_Digits[Pair];
+			pDigit[-1] = gc_StrDecimalDigitPairs.m_Digits[Pair + 1];
+		}
+		else
+			pDigit[-1] = ch8('0' + _Value);
+	}
+
+	// For a multiple of 10^n, multiplication by the inverse of 5^n modulo 2^64 leaves the quotient shifted left by n bits. Rotation
+	// recovers the quotient. The operation is reversible, so only multiples can map into the range of valid quotients.
+	template <umint tf_nZeros>
+	inline_always void fg_StrRemoveTrailingZerosStep(uint64 &o_Digits, int64 &o_Exponent10)
+	{
+		uint64 Product = o_Digits * gc_StrPowersOfFiveInverse64.m_Inverses[tf_nZeros];
+		uint64 Quotient = (Product >> tf_nZeros) | (Product << (64 - tf_nZeros));
+		if (Quotient <= (gc_StrPowersOfFiveInverse64.m_MaxQuotients[tf_nZeros] >> tf_nZeros))
+		{
+			o_Digits = Quotient;
+			o_Exponent10 += tf_nZeros;
+		}
+	}
+
+	// _Digits must be nonzero. The descending powers of two cover every possible count of trailing zeros in a uint64.
+	inline_always void fg_StrRemoveTrailingZeros(uint64 _Digits, int64 _Exponent10, CStrFloatShortestDecimal &o_Decimal)
+	{
+		fg_StrRemoveTrailingZerosStep<16>(_Digits, _Exponent10);
+		fg_StrRemoveTrailingZerosStep<8>(_Digits, _Exponent10);
+		fg_StrRemoveTrailingZerosStep<4>(_Digits, _Exponent10);
+		fg_StrRemoveTrailingZerosStep<2>(_Digits, _Exponent10);
+		fg_StrRemoveTrailingZerosStep<1>(_Digits, _Exponent10);
+
+		o_Decimal.m_Digits = _Digits;
+		o_Decimal.m_Exponent10 = _Exponent10;
+	}
+
+	// Use the Schubfach interval to find the shortest decimal that rounds back to the nonzero magnitude. Choose the closest such
+	// decimal and break ties with an even last digit. If a table product is too close to an integer to decide, check whether the
+	// scaled value or endpoint is exactly an integer. Return false if that check fails. The caller may defer removing trailing
+	// zeros until it writes the digits.
+	template <bool tf_bNativeProducts, bool tf_bRemoveTrailingZeros>
+	inline_always bool fg_StrFloatShortestDecimal(CStrFloatShortestTraits const &_Traits, uint64 _Significand, int64 _Exponent2, bool _bLowerGapHalf, CStrFloatShortestDecimal &o_Decimal)
+	{
+		uint64 const Margin = _Traits.m_Margin;
+		int64 const Exponent2 = _Exponent2;
+
+		// With at most 30 mantissa bits, the shifted bound is below 2^37. Omitting the low word then costs less than 2^37 units of
+		// 2^-64, so the high word alone can settle comparisons outside the larger margin.
+		bool const bSmallSignificand = _Traits.m_MantissaBits <= 30;
+		uint64 const SmallMargin = Margin + (uint64(1) << 38);
+
+		// Choose the largest power of ten no greater than the width of the interval.
+		int64 Exponent10 = _bLowerGapHalf ? fg_StrFloorLog10ThreeQuartersPow2(Exponent2) : fg_StrFloorLog10Pow2(Exponent2);
+
+		// The table stores a normalized approximation of 10^-Exponent10. Shifting the bound restores the binary scale and leaves 128
+		// fractional bits in the product.
+		int Shift = int(Exponent2 + fg_StrFloorLog2Pow10(-Exponent10) + 1);
+		uint64 const *pPower = gc_StrPowersOfFive.m_Values + (-Exponent10 - gc_StrSmallestPowerOfFive) * 2;
+		uint64 PowerHigh = pPower[0];
+		uint64 PowerLow = pPower[1];
+
+		auto fIsInteger = [&](uint64 _Bound) inline_never -> bool
+			{
+				// Every factor of two and five in the denominator must cancel. No nonzero uint64 is divisible by 5^28.
+				if (Exponent2 - Exponent10 + fg_GetLowestBitSet(_Bound) < 0)
+					return false;
+
+				if (Exponent10 <= 0)
+					return true;
+
+				if (Exponent10 >= int64(CStrPowersOfFiveInverse64::mc_nPowers))
+					return false;
+
+				return _Bound * gc_StrPowersOfFiveInverse64.m_Inverses[Exponent10] <= gc_StrPowersOfFiveInverse64.m_MaxQuotients[Exponent10];
+			}
+		;
+
+		// Round the scaled bound down and set its low bit if any fraction remains. This preserves comparisons with even integers,
+		// including equality at the endpoints.
+		auto fScale = [&](uint64 _Bound, uint64 &o_Scaled) inline_always_lambda -> bool
+			{
+				uint64 Shifted = _Bound << Shift;
+				CStrProduct128 Low;
+				CStrProduct128 High;
+				if (bSmallSignificand)
+				{
+					if constexpr (tf_bNativeProducts)
+						High = fg_StrMultiply128(Shifted, PowerHigh);
+					else
+						High = fg_StrMultiply128Pieces(Shifted, PowerHigh);
+
+					if (High.m_Low >= SmallMargin && High.m_Low <= ~SmallMargin)
+					{
+						o_Scaled = High.m_High | 1;
+						return true;
+					}
+				}
+
+				if constexpr (tf_bNativeProducts)
+				{
+					Low = fg_StrMultiply128(Shifted, PowerLow);
+					High = fg_StrMultiply128(Shifted, PowerHigh);
+				}
+				else
+				{
+					Low = fg_StrMultiply128Pieces(Shifted, PowerLow);
+					High = fg_StrMultiply128Pieces(Shifted, PowerHigh);
+				}
+
+				uint64 Fraction = High.m_Low + Low.m_High;
+				uint64 Integer = High.m_High + (Fraction < Low.m_High ? 1 : 0);
+				if (Fraction >= Margin && Fraction <= ~Margin)
+				{
+					o_Scaled = Integer | 1;
+					return true;
+				}
+
+				if (!fIsInteger(_Bound))
+					return false;
+
+				o_Scaled = Integer + (Fraction >> 63);
+				return true;
+			}
+		;
+
+		// Small significands cannot produce a digit integer with 16 trailing zeros, so skip that check.
+		auto fRemoveTrailingZeros = [&](uint64 _Digits, int64 _Exponent10) inline_always_lambda
+			{
+				if constexpr (!tf_bRemoveTrailingZeros)
+				{
+					o_Decimal.m_Digits = _Digits;
+					o_Decimal.m_Exponent10 = _Exponent10;
+				}
+				else if (bSmallSignificand)
+				{
+					fg_StrRemoveTrailingZerosStep<8>(_Digits, _Exponent10);
+					fg_StrRemoveTrailingZerosStep<4>(_Digits, _Exponent10);
+					fg_StrRemoveTrailingZerosStep<2>(_Digits, _Exponent10);
+					fg_StrRemoveTrailingZerosStep<1>(_Digits, _Exponent10);
+					o_Decimal.m_Digits = _Digits;
+					o_Decimal.m_Exponent10 = _Exponent10;
+				}
+				else
+					fg_StrRemoveTrailingZeros(_Digits, _Exponent10, o_Decimal);
+			}
+		;
+
+		uint64 Bound = _Significand << 2;
+		uint64 ScaledLower = 0;
+		uint64 Scaled = 0;
+		uint64 ScaledUpper = 0;
+		if (!fScale(Bound - (_bLowerGapHalf ? 1 : 2), ScaledLower) || !fScale(Bound, Scaled) || !fScale(Bound + 2, ScaledUpper))
+			return false;
+
+		// A midpoint rounds to the input only when the significand is even.
+		uint64 Odd = _Significand & 1;
+		uint64 Lower = ScaledLower + Odd;
+		uint64 Upper = ScaledUpper - Odd;
+
+		uint64 Digits = Scaled >> 2;
+		if (Digits >= 10)
+		{
+			// The interval is narrower than ten units, so at most one multiple of ten fits. Below ten, rounding up to ten can tie a smaller
+			// candidate in digit count. Compare distances in that case.
+			uint64 Shorter = Digits / 10;
+			bool bShorterWithin = Lower <= Shorter * 40;
+			bool bShorterAboveWithin = Shorter * 40 + 40 <= Upper;
+			if (bShorterWithin != bShorterAboveWithin)
+			{
+				fRemoveTrailingZeros(Shorter + (bShorterAboveWithin ? 1 : 0), Exponent10 + 1);
+				return true;
+			}
+		}
+
+		bool bWithin = Lower <= Digits * 4;
+		bool bAboveWithin = Digits * 4 + 4 <= Upper;
+		if (bWithin == bAboveWithin)
+		{
+			int64 CompareMidpoint = int64(Scaled - (Digits * 4 + 2));
+			bAboveWithin = CompareMidpoint > 0 || (CompareMidpoint == 0 && (Digits & 1) != 0);
+		}
+
+		fRemoveTrailingZeros(Digits + (bAboveWithin ? 1 : 0), Exponent10);
+		return true;
+	}
+
 	// Adjust the binary exponent to compensate for discarded bits. Keep o_bInexact set once any discarded bit is nonzero.
 	template <typename tf_CBig>
 	void fg_StrBigTruncateBits(tf_CBig &o_Value, umint _nBits, int64 &o_Exponent2, bool &o_bInexact)
@@ -420,6 +732,67 @@ namespace NMib::NStr::NPrivate
 		o_bInexact = o_bInexact || o_Value.f_HasBitsBelow(nDropBits);
 		o_Value.f_ShiftRight(nDropBits);
 		o_Exponent2 += int64(nDropBits);
+	}
+
+	// For a type with more than 64 significand bits, o_Value borrows the storage at o_pSignificand. Keep that storage alive while
+	// using o_Value.
+	template <typename tf_CFloat>
+	void fg_StrFloatValue(tf_CFloat const &_Value, CStrBigUnsigned *o_pSignificand, CStrFloatValue &o_Value)
+	{
+		using CUnsignedInteger = typename tf_CFloat::CUnsignedInteger;
+
+		constexpr int64 c_MantissaBits = tf_CFloat::mc_MantissaBits;
+
+		o_Value.m_bNegative = _Value.f_GetSignBits() != 0;
+		if (_Value.f_IsNan())
+		{
+			o_Value.m_Class = _Value.f_IsQNan() ? EStrFloatClass_QuietNaN : EStrFloatClass_SignalingNaN;
+			return;
+		}
+
+		if (_Value.f_IsInfinity())
+		{
+			o_Value.m_Class = EStrFloatClass_Infinity;
+			return;
+		}
+
+		CUnsignedInteger Mantissa = CUnsignedInteger(_Value.f_GetMantissaBits());
+		CUnsignedInteger Exponent = CUnsignedInteger(_Value.f_GetExponentBits());
+		bool bSubnormal = Exponent == CUnsignedInteger(0);
+		if (bSubnormal && Mantissa == CUnsignedInteger(0))
+		{
+			o_Value.m_Class = EStrFloatClass_Zero;
+			return;
+		}
+
+		o_Value.m_Class = EStrFloatClass_Finite;
+		o_Value.m_bSubnormal = bSubnormal;
+		o_Value.m_bLowerGapHalf = Mantissa == CUnsignedInteger(0) && Exponent > CUnsignedInteger(1);
+		o_Value.m_Exponent2 = fg_StrFloatUnbiasedExponent<tf_CFloat>(Exponent) - c_MantissaBits;
+
+		if constexpr (!gc_bStrFloatBigSignificand<tf_CFloat>)
+		{
+			o_Value.m_Significand = uint64(Mantissa);
+			if (!bSubnormal)
+				o_Value.m_Significand |= uint64(1) << c_MantissaBits;
+		}
+		else
+		{
+			fg_StrBigFromInteger(Mantissa, *o_pSignificand);
+			if (!bSubnormal)
+				o_pSignificand->f_SetBit(umint(c_MantissaBits));
+			o_Value.m_pSignificand = o_pSignificand;
+		}
+	}
+
+	// _Value must be positive and finite. Reserve gc_StrFloatMaxShortestDigits<tf_CFloat> characters for the result.
+	template <typename tf_CFloat>
+	bool fg_StrFloatShortestDigits(tf_CFloat const &_Value, ch8 *o_pDigits, CStrFloatDecimalDigits &o_Digits)
+	{
+		CStrBigUnsigned Significand;
+		CStrFloatValue Value;
+		fg_StrFloatValue(_Value, &Significand, Value);
+		return fg_StrFloatShortestDigits(Value, gc_StrFloatShortestTraits<tf_CFloat>, gc_StrFloatMaxShortestDigits<tf_CFloat>, o_pDigits, o_Digits);
 	}
 
 	// Skip leading zeros before taking the first 19 significant digits. Leading zeros after the point still affect the exponent.

@@ -94,8 +94,9 @@ Option	| Description																	| Indirection	| Example (3.4456)
 `ffS`	|Use shortest format. If exponent, use upper case.								|No				|\code "{ffS}" with 0.0000000034456 -> "3.4456E-9"\endcode
 `ffs`	|Use shortest format. If exponent, use lower case.								|No				|\code "{ffs}" with 0.0000000034456 -> "3.4456e-9"\endcode
 `fff`	|Use fixed format. (default)													|No				|\code "{fff}" with 3.4456 -> "3.4456"\endcode
-`fdb`	|Display more digits than mantissa can fully express.							|No				|\code "{fdb}" with 3.44563333333333 -> "3.445633333333333504"\endcode
+`fdb`	|Use the storage width to set the precision.									|No				|\code "{fdb}" with 3.44563333333333 -> "3.445633333333330217"\endcode
 `fds`	|Display the number of digits the mantissa can fully express. (default)			|No				|\code "{fds}" with 3.44563333333333 -> "3.44563333333333"\endcode
+`fdr`	|Use the shortest digits for round-trip formatting. See below.					|No				|\code "{fdr}" with 0.1 + 0.2 -> "0.30000000000000004"\endcode
 `fd*`	|Specify the minimum number of digits to display.								|Yes			|\code "{fd10}" with 3.4456 -> "3.445600000"\endcode
 `fm*`	|Specify the maxmum number of digits to display									|Yes			|\code "{fm3}" with 3.4456 -> "3.45"\endcode
 `fe*`	|Specify the minimum number of decimals to display.								|Yes			|\code "{fe10}" with 3.4456 -> "3.4456000000"\endcode
@@ -110,6 +111,103 @@ Option	| Description																	| Indirection	| Example (3.4456)
 `fa*`	|Set auto removal of trailing zeros. The default is on.							|Yes			|\code "{fa0}" with 3.4456 -> "3.44560000000000"\endcode
 `n+`	|Turns on indication of the sign of the number even if the number is positive.	|No				|\code "{n+}" with 3.4456 -> "+3.4456"\endcode
 `xpr`	|Allows evaluation of an expression before formatting the float. See below.		|N/A			|\code "{xpr($/2.0)}" with 3.4456 -> "1.7228"\endcode
+
+\subsection s_Malterlib_String_Formatting_Float_Digits Float Digits
+
+The examples use `fp64` unless another type is specified. For ordinary rounding, the formatter rounds the stored binary value
+at the requested decimal position. Exact ties round away from zero. For example, `{fn1}`
+formats `0.25` as `0.3`. The stored value of `0.995` lies just below the decimal midpoint,
+so `{fff,fm2,fa0}` produces `0.99`.
+
+The default `fds` precision comes from the mantissa width. With `fdb`, precision comes from the
+storage width. For `fp64`, these options start with 15 and 19 significant digits, respectively.
+The last of `fds`, `fdb`, `fdr` and a numeric `fd` option selects the digit mode.
+
+\subsection s_Malterlib_String_Formatting_Maximum_Counts Maximum Digits and Decimals
+
+A positive `fm` limits significant digits. The `fn` option limits places after the decimal point.
+When rounding for fixed notation, `fn` includes zeros before the first significant digit. When
+rounding for exponent notation, as with `ffe` or `ffE`, it counts places in the mantissa. When
+both limits apply, rounding uses the coarser position.
+A carry to a power of ten still fits the significant digit limit.
+
+\code
+"{ffe,fn2}"     with 3.4456  -> "3.45e0"
+"{ffe,fm2,fn5}" with 1234.56 -> "1.2e3"
+"{ffe,fm3,fa0}" with 9.9999  -> "1.00e1"
+"{fdb,fm17}"    with 0.1     -> "0.10000000000000001"
+\endcode
+
+The shortest formats (`ffs` and `ffS`) choose between fixed and exponent notation. With `fn`,
+they choose where to count decimal places using the digits before either maximum applies.
+If rounding changes the preferred notation, they switch only if the result also fits `fn`
+in the new notation.
+
+\code
+"{ffs,fn0}" with 0.09999 -> "1e-1"
+"{ffs,fn1}" with 0.09999 -> "0.1"
+\endcode
+
+When the digits leave no fraction and neither minimum is set, fixed notation adds the default
+`.0` suffix. For example, `{fn2}` formats `0.000099999` as `0.0`. With `{fn2,fa0}` it retains
+the two rounded decimal places and displays `0.00`. A nonzero rounded result switches from
+fixed to exponent notation when the original magnitude is below `10^-10000`. The formatter
+keeps the digits selected under the fixed decimal-place limit. After the switch, `fn` also limits
+mantissa padding. For an `fp256` value near `1.23e-10001`, `{fff,fm3,fn10001}` produces
+`1E-10001` and `{ffE,fm3,fn10001}` produces `1.23E-10001`.
+
+\subsection s_Malterlib_String_Formatting_Minimum_Counts Minimum Digits and Decimals
+
+In fixed notation, a positive `fd` count limits significant digits unless `fm` supplies the count
+for rounding. A zero `fd` or `fm` count imposes no significant digit limit of its own. The `fe`
+option sets the number of decimal places for rounding unless `fn` is set. Both `fe0` and `fn0`
+can request rounding to a whole number in fixed notation.
+
+After rounding, fixed notation can pad with zeros beyond the maxima. A positive `fe` takes
+precedence over `fd` for padding. In exponent notation, `fe` counts places in the mantissa.
+For ordinary rounding, it can reduce the `fds` or `fdb` precision when neither `fm` nor `fn` supplies
+a count. A larger `fe` adds zeros during layout, up to the applicable maximum. For example,
+`{ffe,fdb,fe20}` formats `fp32(0.1f)` as `1.00000001000000000000e-1` using nine significant
+digits before padding. The shortest formats ignore positive `fd` and `fe` counts.
+
+\code
+"{fd3}"         with 3.4456 -> "3.45"
+"{fd3,fm5}"     with 3.4456 -> "3.4456"
+"{fd6,fm3}"     with 3.4456 -> "3.45000"
+"{fn2,fe4}"     with 1.25   -> "1.2500"
+"{ffe,fe4,fn3}" with 1.25   -> "1.250e0"
+"{ffs,fd3}"     with 3.4456 -> "3.4456"
+\endcode
+
+\subsection s_Malterlib_String_Formatting_Round_Trip_Digits Round Trip Digits
+
+Use `fdr` to request the fewest significant digits for a round trip. For finite values in the
+exact conversion range, the formatter chooses the closest decimal among the shortest decimals
+that round back to the value. If two are equally close, it chooses the one with an even last
+digit. Read the full number back into the same float type. An indirect `fd` count cannot select `fdr`.
+
+The `fe` option can pad the round-trip digits without reducing their precision. If the digits
+exceed a positive `fm` or a nonnegative `fn` limit, the formatter rounds the binary value using
+the ordinary `fds` precision and the requested limits. In the shortest formats, the unrestricted
+round-trip digits still determine where to count `fn`.
+
+\code
+"{fdr}"         with 0.1 + 0.2           -> "0.30000000000000004"
+"{fdr,fe3}"     with 0.5                 -> "0.500"
+"{ffe,fdr,fe3}" with 1.0 / 3.0           -> "3.333333333333333e-1"
+"{fdr,fn3}"     with 3.4456              -> "3.446"
+"{ffs,fdr,fn0}" with 0.09999999999999999 -> "1e-1"
+"{ffs,fn0}"     with 0.09999999999999999 -> "0.0"
+\endcode
+
+The formatter uses approximations when the exponent of the leading binary bit lies outside
+`[-2^19, 2^19]`. It starts with 192 guard bits and doubles that count if a comparison is uncertain.
+If it remains uncertain at 3072 guard bits, the formatter uses the last approximation. This
+applies to ordinary rounding and `fdr`.
+
+For types with exponent fields wider than 63 bits, formatting clamps the unbiased exponent to
+`[-2^62, 2^62]`. Parsing these types uses the normal range of a 63-bit exponent field, so some
+finite inputs cannot round-trip even with plain `fdr`.
 
 \section s_Malterlib_String_Formatting_Float_Parsing Float Parsing
 
