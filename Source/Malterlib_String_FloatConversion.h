@@ -1,0 +1,250 @@
+// Copyright © Unbroken AB
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+#pragma once
+
+#include <Mib/Core/Core>
+
+namespace NMib::NStr::NPrivate
+{
+	struct CStrProduct128
+	{
+		uint64 m_Low = 0;
+		uint64 m_High = 0;
+	};
+
+	inline_always CStrProduct128 fg_StrMultiply128Pieces(uint64 _Left, uint64 _Right);
+	inline_always CStrProduct128 fg_StrMultiply128(uint64 _Left, uint64 _Right);
+
+	// The limbs run from least to most significant. A product of two limbs must fit in t_CDoubleLimb.
+	template <typename t_CLimb, typename t_CDoubleLimb>
+	struct TCStrBigUnsigned
+	{
+		using CLimb = t_CLimb;
+		using CDoubleLimb = t_CDoubleLimb;
+
+		TCStrBigUnsigned();
+		TCStrBigUnsigned(TCStrBigUnsigned const &_Other);
+		~TCStrBigUnsigned();
+
+		TCStrBigUnsigned &operator = (TCStrBigUnsigned const &_Other);
+
+		static aint fs_Compare(TCStrBigUnsigned const &_Left, TCStrBigUnsigned const &_Right);
+		static aint fs_CompareShifted(TCStrBigUnsigned const &_Left, TCStrBigUnsigned const &_Right, umint _RightShift);
+		static void fs_Multiply(TCStrBigUnsigned const &_Left, TCStrBigUnsigned const &_Right, TCStrBigUnsigned &o_Product);
+
+		void f_Set(uint64 _Value);
+		void f_Multiply(t_CLimb _Factor);
+		void f_Add(t_CLimb _Value);
+		void f_SubtractShifted(TCStrBigUnsigned const &_Value, umint _Shift);
+		void f_MultiplyPow5(uint64 _Power);
+		void f_MultiplyPow10(uint64 _Power);
+		void f_ShiftLeft(umint _nBits);
+		void f_ShiftRight(umint _nBits);
+		void f_SetBit(umint _iBit);
+		bool f_GetBit(umint _iBit) const;
+		bool f_HasBitsBelow(umint _iBit) const;
+		uint64 f_GetBits64(umint _iBit) const;
+		umint f_GetBitLength() const;
+		bool f_IsZero() const;
+		umint f_GetLimbCount() const;
+		t_CLimb f_GetLimb(umint _iLimb) const;
+
+		static constexpr umint mc_LimbBits = sizeof(t_CLimb) * 8;
+
+	private:
+		void fp_Reserve(umint _nLimbs);
+		void fp_Trim();
+
+		static constexpr umint mcp_nInlineLimbs = 192 / sizeof(t_CLimb);
+
+		t_CLimb *mp_pLimbs;
+		umint mp_nLimbs = 0;
+		umint mp_Capacity = mcp_nInlineLimbs;
+		t_CLimb mp_InlineLimbs[mcp_nInlineLimbs];
+	};
+
+	using CStrBigUnsigned32 = TCStrBigUnsigned<uint32, uint64>;
+	extern template struct TCStrBigUnsigned<uint32, uint64>;
+
+#ifdef DMibPCanDo_uint128
+	using CStrBigUnsigned64 = TCStrBigUnsigned<uint64, uint128>;
+	extern template struct TCStrBigUnsigned<uint64, uint128>;
+
+	using CStrBigUnsigned = CStrBigUnsigned64;
+#else
+	using CStrBigUnsigned = CStrBigUnsigned32;
+#endif
+
+	struct CStrFloatFormatTraits
+	{
+		int64 m_MantissaBits; // The count excludes the implicit leading bit.
+		int64 m_ExponentBits;
+	};
+
+	template <typename t_CBig>
+	struct TCStrFloatBits
+	{
+		t_CBig m_Mantissa;
+		int64 m_Exponent = 0; // Raw exponent field. Zero encodes zero or a subnormal. All ones encodes infinity here.
+	};
+
+	struct CStrFloatFastBits
+	{
+		uint64 m_Mantissa = 0;
+		int64 m_Exponent = 0; // Raw exponent field. Zero encodes zero or a subnormal. All ones encodes infinity here.
+	};
+
+	struct CStrFloatFastTraits
+	{
+		int64 m_MantissaBits = 0;
+		int64 m_MinimumExponent = 0;
+		int64 m_InfinitePower = 0;
+		int64 m_SmallestPowerOfTen = 0;
+		int64 m_LargestPowerOfTen = 0;
+		int64 m_MinExponentRoundToEven = 0;
+		int64 m_MaxExponentRoundToEven = 0;
+		bool m_bApplies = false;
+	};
+
+	struct CStrDecimalMantissa
+	{
+		static constexpr int64 mc_nMaxDigits = 19; // Every prefix of this length fits in uint64.
+
+		uint64 m_Mantissa = 0;    // The parser stores at most mc_nMaxDigits digits.
+		int64 m_nSignificant = 0; // The count includes discarded digits and may include leading zeros for short inputs.
+		int64 m_Exponent10 = 0;   // This exponent locates the last stored digit relative to the decimal point.
+	};
+
+	constexpr int64 gc_StrSmallestPowerOfFive = -342;
+	constexpr int64 gc_StrLargestPowerOfFive = 350;
+
+	// Each entry holds a normalized 128-bit approximation of 5^q, high word first. Add q to the binary exponent to use the same
+	// significand for 10^q. See fg_GeneratePowersOfFive for the rounding of reciprocals.
+	struct CStrPowersOfFive
+	{
+		uint64 m_Values[(gc_StrLargestPowerOfFive - gc_StrSmallestPowerOfFive + 1) * 2];
+	};
+
+	extern CStrPowersOfFive const gc_StrPowersOfFive;
+
+	enum EStrDecimalConversion
+	{
+		EStrDecimalConversion_Zero
+		, EStrDecimalConversion_Infinite
+		, EStrDecimalConversion_Exact
+		, EStrDecimalConversion_Approximate
+	};
+
+	EStrDecimalConversion fg_StrDecimalConversion(CStrFloatFormatTraits const &_Format, int64 _Magnitude10);
+	int64 fg_StrDecimalSignificantDigits(CStrFloatFormatTraits const &_Format, int64 _Magnitude10);
+
+	template <typename tf_CBig>
+	void fg_StrBigDecimalToFloat(CStrFloatFormatTraits const &_Format, tf_CBig &&_Digits, bool _bInexactDigits, int64 _nDigits, int64 _Exponent10, TCStrFloatBits<tf_CBig> &o_Bits);
+	template <typename tf_CBig>
+	void fg_StrBigDecimalToFloatApproximate(CStrFloatFormatTraits const &_Format, tf_CBig &&_Digits, bool _bInexactDigits, int64 _Exponent10, TCStrFloatBits<tf_CBig> &o_Bits);
+	template <typename tf_CBig>
+	bool fg_StrBigPowerOfFive(int64 _Power, umint _nBits, tf_CBig &o_Power, int64 &o_Exponent2);
+
+	extern template void fg_StrBigDecimalToFloat<CStrBigUnsigned32>(CStrFloatFormatTraits const &, CStrBigUnsigned32 &&, bool, int64, int64, TCStrFloatBits<CStrBigUnsigned32> &);
+	extern template void fg_StrBigDecimalToFloatApproximate<CStrBigUnsigned32>(CStrFloatFormatTraits const &, CStrBigUnsigned32 &&, bool, int64, TCStrFloatBits<CStrBigUnsigned32> &);
+	extern template bool fg_StrBigPowerOfFive<CStrBigUnsigned32>(int64, umint, CStrBigUnsigned32 &, int64 &);
+#ifdef DMibPCanDo_uint128
+	extern template void fg_StrBigDecimalToFloat<CStrBigUnsigned64>(CStrFloatFormatTraits const &, CStrBigUnsigned64 &&, bool, int64, int64, TCStrFloatBits<CStrBigUnsigned64> &);
+	extern template void fg_StrBigDecimalToFloatApproximate<CStrBigUnsigned64>(CStrFloatFormatTraits const &, CStrBigUnsigned64 &&, bool, int64, TCStrFloatBits<CStrBigUnsigned64> &);
+	extern template bool fg_StrBigPowerOfFive<CStrBigUnsigned64>(int64, umint, CStrBigUnsigned64 &, int64 &);
+#endif
+
+	template <typename tf_CBig>
+	void fg_StrBigTruncateBits(tf_CBig &o_Value, umint _nBits, int64 &o_Exponent2, bool &o_bInexact);
+	template <typename tf_CInteger, typename tf_CBig>
+	void fg_StrBigFromInteger(tf_CInteger const &_Value, tf_CBig &o_Big);
+	template <typename tf_CInteger, typename tf_CBig>
+	tf_CInteger fg_StrBigToInteger(tf_CBig const &_Big);
+	template <typename tf_CFloat>
+	tf_CFloat fg_StrFloatFromBits(bool _bNegative, int64 _Exponent, typename tf_CFloat::CUnsignedInteger const &_Mantissa);
+	template <typename tf_CNative>
+	constexpr int64 fg_StrNativeMantissaBits();
+	template <typename tf_CNative>
+	constexpr int64 fg_StrNativeSmallestNormalExponent();
+	template <typename tf_CNative>
+	constexpr uint64 fg_StrNativeBits(tf_CNative _Value, int64 _iBit, int64 _nBits);
+	template <typename tf_CFloat>
+	constexpr bool fg_StrFloatHasNativeLayout();
+
+	template <typename tf_CFloat>
+	inline_always CStrFloatFastBits fg_StrDecimalToFloatFast(uint64 _Mantissa, int64 _Exponent10);
+
+	template <typename tf_CChar>
+	inline_never CStrDecimalMantissa fg_StrDecimalMantissa(tf_CChar const *_pInteger, tf_CChar const *_pIntegerEnd, tf_CChar const *_pFraction, tf_CChar const *_pFractionEnd);
+	template <typename tf_CFloat, typename tf_CChar>
+	inline_never auto fg_StrDecimalDigitsToFloat
+		(
+			tf_CChar const *_pInteger
+			, tf_CChar const *_pIntegerEnd
+			, tf_CChar const *_pFraction
+			, tf_CChar const *_pFractionEnd
+			, int64 _Exponent10
+			, bool _bNegative
+		)
+		-> tf_CFloat
+	;
+	template <typename tf_CFloat, typename tf_CChar>
+	auto fg_StrDecimalMantissaToFloat
+		(
+			CStrDecimalMantissa const &_Mantissa
+			, tf_CChar const *_pInteger
+			, tf_CChar const *_pIntegerEnd
+			, tf_CChar const *_pFraction
+			, tf_CChar const *_pFractionEnd
+			, int64 _Exponent10
+			, bool _bNegative
+		)
+		-> tf_CFloat
+	;
+
+	inline_always bool fg_StrIsEightDecimalDigits(uint64 _Chunk);
+	inline_always uint64 fg_StrEightDecimalDigitsValue(uint64 _Chunk);
+	template <bool tf_bBounded, typename tf_CChar>
+	inline_always void fg_StrReadDecimalDigits(tf_CChar const * &o_pDigit, tf_CChar const *_pEnd, uint64 &o_Value, int64 &o_nTaken);
+	template <typename tf_CFloat, typename tf_CChar>
+	inline_always auto fg_StrDecimalValueToFloat
+		(
+			uint64 _Value
+			, tf_CChar const *_pInteger
+			, tf_CChar const *_pIntegerEnd
+			, tf_CChar const *_pFraction
+			, tf_CChar const *_pFractionEnd
+			, int64 _Exponent10
+			, bool _bNegative
+		)
+		-> tf_CFloat
+	;
+
+	// The working exponent field must fit in int64.
+	constexpr int64 gc_StrFloatMaxWorkingExponentBits = 63;
+
+	template <typename t_CFloat>
+	constexpr int64 gc_StrFloatWorkingExponentBits = t_CFloat::mc_ExponentBits < gc_StrFloatMaxWorkingExponentBits ? t_CFloat::mc_ExponentBits : gc_StrFloatMaxWorkingExponentBits;
+
+	template <typename t_CFloat>
+	constexpr CStrFloatFormatTraits gc_StrFloatFormatTraits = {t_CFloat::mc_MantissaBits, gc_StrFloatWorkingExponentBits<t_CFloat>};
+
+	// The binary exponents beyond which exact conversions would need integers of more bits, which only floats with 20 or more exponent bits have.
+	// Parsing beyond them is approximate, see fg_StrBigDecimalToFloatApproximate.
+	constexpr int64 gc_StrFloatMaxExactExponent2 = int64(1) << 19;
+
+	// The bits beyond the significand that fg_StrBigDecimalToFloatApproximate keeps of the digits and the power of five
+	constexpr int64 gc_StrFloatApproximateExtraBits = 192;
+
+	// The parsers stop accumulating large decimal exponents well beyond the range of a 63-bit exponent field.
+	constexpr int64 gc_StrFloatMaxExponent10 = int64(1) << 62;
+}
+
+namespace NMib::NStr
+{
+	template <typename tf_CFloat, typename tf_CChar>
+	bool fg_StrDecimalToFloat(tf_CChar const *_pStart, tf_CChar const *_pEnd, tf_CFloat &o_Value);
+}
+
+#include "Malterlib_String_FloatConversion.hpp"

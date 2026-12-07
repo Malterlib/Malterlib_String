@@ -110,7 +110,41 @@ Option	| Description																	| Indirection	| Example (3.4456)
 `fa*`	|Set auto removal of trailing zeros. The default is on.							|Yes			|\code "{fa0}" with 3.4456 -> "3.44560000000000"\endcode
 `n+`	|Turns on indication of the sign of the number even if the number is positive.	|No				|\code "{n+}" with 3.4456 -> "+3.4456"\endcode
 `xpr`	|Allows evaluation of an expression before formatting the float. See below.		|N/A			|\code "{xpr($/2.0)}" with 3.4456 -> "1.7228"\endcode
- 
+
+\section s_Malterlib_String_Formatting_Float_Parsing Float Parsing
+
+`CStr::f_ToFloat`, `CStr::f_ToFloatExact` and the `NStr::fg_StrToFloat` family accept forms such as
+`e5` for `100000`. Even `f_ToFloatExact` can stop at whitespace. Both `CStr` functions return
+`fp32` by default. To read back an `fp64` value, pass a failure value of that type, as in
+`Text.f_ToFloatExact(fp64::fs_SNan())`.
+
+Use `NStr::fg_StrDecimalToFloat` to require a decimal number that occupies the entire character
+range. The significand must contain at least one digit and may have a leading sign and a decimal
+point. An optional exponent starts with `e` or `E` and requires at least one digit after an
+optional sign. Whitespace is invalid. If the syntax is invalid, the function returns `false`
+and leaves the output unchanged.
+
+Within the working range, parsing normally rounds the magnitude to nearest with ties to even.
+Signed types keep the input sign, including for zero. Unsigned types discard the sign. Keep
+the default rounding mode for native floating-point operations.
+
+Overflow and underflow are successful conversions. For `fp64`, magnitudes at or below half the
+smallest positive subnormal round to zero. Overflow rounds to infinity starting at the midpoint
+between the largest finite value and the next power of two. Values slightly outside the finite
+nonzero range can still round to a finite nonzero value.
+
+\code
+"4e-324"                     -> smallest positive fp64 subnormal
+"2.4703282292062327e-324"     -> zero
+"1.7976931348623158e308"      -> largest finite fp64 value
+"1.7976931348623159e308"      -> infinity
+\endcode
+
+The parser uses approximations for extreme magnitudes that survive its initial range checks.
+Very near a midpoint, the approximation can select the other neighbor. For exponent fields
+wider than 63 bits, the parser rebiases normal values to the destination field and maps
+subnormal results from the 63-bit working format to zero.
+
 \section s_Malterlib_String_Formatting_Expressions Expressions
 Floating point and integer numbers can be formatted as expressions. The expressions are simple constructs that can access any of the parameters in the format as well as it's own expression. All calculations are done at the accuracy and type of the formatted number. So if an integer format accesses a float parameter this parameter will be converted to a integer before any calculations are done.
 
