@@ -8,7 +8,7 @@ namespace NMib::NStr
 	template <typename t_CTCStrTraits>
 	struct TCStr<t_CTCStrTraits>::CParse : public TCStrParse<CStrTraits>
 	{
-		inline_medium CParse(typename TCStr<t_CTCStrTraits>::CChar const *_pParseStr)
+		inline_medium CParse(DMibKeepsArgument typename TCStr<t_CTCStrTraits>::CChar const *_pParseStr)
 			: TCStrParse<CStrTraits>(_pParseStr)
 		{
 		}

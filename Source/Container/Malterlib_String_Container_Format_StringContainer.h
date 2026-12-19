@@ -43,7 +43,7 @@ namespace NMib::NStr
 
 		inline_small TCStrFormatType_TStr(DMibKeepsArgument TCStr<t_CStrTraitsIn> const &_Str);
 		inline_small TCStrFormatType_TStr(TCStr<t_CStrTraitsIn> &&_Str);
-		inline_small TCStrFormatType_TStr(TCStr<t_CStrTraitsIn> const *_pStr);
+		inline_small TCStrFormatType_TStr(DMibKeepsArgument TCStr<t_CStrTraitsIn> const *_pStr);
 
 		virtual umint f_Destruct() override;
 		virtual void f_Move(t_CFormatter &_Formatter) override;

@@ -74,7 +74,7 @@ namespace NMib::NStr
 		return DestChar;
 	}
 
-	CStrIteratorUTF8::CStrIteratorUTF8(ch8 const *_pStr, umint _StrLen)
+	CStrIteratorUTF8::CStrIteratorUTF8(DMibKeepsArgument ch8 const *_pStr, umint _StrLen)
 		: mp_pBegin((uch8 const *)_pStr)
 		, mp_pEnd((uch8 const *)_pStr + _StrLen)
 		, mp_pInitialBegin((uch8 const *)_pStr)

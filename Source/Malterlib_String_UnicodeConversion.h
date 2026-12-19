@@ -35,7 +35,7 @@ namespace NMib::NStr
 	// Character iterators preserve leading U+FEFF/U+FFFE. Stream decoders own BOM handling.
 	struct CStrIteratorUTF8
 	{
-		CStrIteratorUTF8(ch8 const *_pStr, umint _StrLen);
+		CStrIteratorUTF8(DMibKeepsArgument ch8 const *_pStr, umint _StrLen);
 		template <typename tf_CStrTraits>
 		CStrIteratorUTF8(DMibKeepsArgument TCStr<tf_CStrTraits> const &_String);
 

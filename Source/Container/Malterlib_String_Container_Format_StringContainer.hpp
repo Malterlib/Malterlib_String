@@ -24,7 +24,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CFormatter, typename t_CStrTraitsIn, bool t_bReference>
-	inline_small TCStrFormatType_TStr<t_CFormatter, t_CStrTraitsIn, t_bReference>::TCStrFormatType_TStr(TCStr<t_CStrTraitsIn> const *_pStr)
+	inline_small TCStrFormatType_TStr<t_CFormatter, t_CStrTraitsIn, t_bReference>::TCStrFormatType_TStr(DMibKeepsArgument TCStr<t_CStrTraitsIn> const *_pStr)
 		: mp_TStr(*_pStr)
 	{
 	}
