@@ -6,21 +6,21 @@
 namespace NMib::NStr
 {
 	template <typename tf_CChar>
-	constexpr void fg_ParseWhiteSpace(tf_CChar const * &_pParse)
+	constexpr void fg_ParseWhiteSpace(DMibAdvancesWithin tf_CChar const * &_pParse)
 	{
 		while (*_pParse && NStr::fg_CharIsWhiteSpace(*_pParse))
 			++_pParse;
 	}
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseWhiteSpaceNoLines(tf_CChar const * &_pParse)
+	constexpr void fg_ParseWhiteSpaceNoLines(DMibAdvancesWithin tf_CChar const * &_pParse)
 	{
 		while (*_pParse && NStr::fg_CharIsWhiteSpaceNoLines(*_pParse))
 			++_pParse;
 	}
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseToEndOfLine(tf_CChar const * &_pParse)
+	constexpr void fg_ParseToEndOfLine(DMibAdvancesWithin tf_CChar const * &_pParse)
 	{
 		tf_CChar const *pParse = _pParse;
 		while (*pParse)
@@ -33,7 +33,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CChar>
-	constexpr bool fg_ParseEndOfLine(tf_CChar const * &_pParse)
+	constexpr bool fg_ParseEndOfLine(DMibAdvancesWithin tf_CChar const * &_pParse)
 	{
 		bool bRet = false;
 		tf_CChar const *pParse = _pParse;
@@ -95,7 +95,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CChar, typename tf_CSeparators>
-	constexpr void fg_ParseNonWhiteSpaceAndSeparators(tf_CChar const * &_pParse, tf_CSeparators const *_pSeparators)
+	constexpr void fg_ParseNonWhiteSpaceAndSeparators(DMibAdvancesWithin tf_CChar const * &_pParse, tf_CSeparators const *_pSeparators)
 	{
 		tf_CChar const *pParse = _pParse;
 		while (*pParse && !NStr::fg_CharIsWhiteSpace(*pParse))
@@ -112,7 +112,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseAlpha(tf_CChar const * &_pParse)
+	constexpr void fg_ParseAlpha(DMibAdvancesWithin tf_CChar const * &_pParse)
 	{
 		auto *pParse = (NTraits::TCUnsigned<tf_CChar> const *)_pParse;
 		while (*pParse)
@@ -132,7 +132,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseAlphaNumeric(tf_CChar const * &_pParse)
+	constexpr void fg_ParseAlphaNumeric(DMibAdvancesWithin tf_CChar const * &_pParse)
 	{
 		auto *pParse = (NTraits::TCUnsigned<tf_CChar> const *)_pParse;
 		while (*pParse)
@@ -146,7 +146,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseNumeric(tf_CChar const * &_pParse)
+	constexpr void fg_ParseNumeric(DMibAdvancesWithin tf_CChar const * &_pParse)
 	{
 		auto *pParse = (NTraits::TCUnsigned<tf_CChar> const *)_pParse;
 		while (*pParse)
@@ -160,7 +160,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CChar, typename tf_CChar1>
-	constexpr void fg_ParseAlphaNumericAndChars(tf_CChar const * &_pParse, tf_CChar1 const *_pChars)
+	constexpr void fg_ParseAlphaNumericAndChars(DMibAdvancesWithin tf_CChar const * &_pParse, tf_CChar1 const *_pChars)
 	{
 		auto *pParse = (NTraits::TCUnsigned<tf_CChar> const *)_pParse;
 		while (*pParse)
@@ -182,7 +182,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CChar, typename tf_CSeparators>
-	constexpr void fg_ParseWhiteSpaceAndSeparators(tf_CChar const * &_pParse, tf_CSeparators const *_pSeparators)
+	constexpr void fg_ParseWhiteSpaceAndSeparators(DMibAdvancesWithin tf_CChar const * &_pParse, tf_CSeparators const *_pSeparators)
 	{
 		tf_CChar const *pParse = _pParse;
 		while (*pParse)

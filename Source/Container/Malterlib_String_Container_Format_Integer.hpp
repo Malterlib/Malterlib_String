@@ -202,7 +202,7 @@ namespace NMib::NStr
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm>
 	inline_small auto TCStrFormatType_Int<t_CFormatter, t_CIntType, t_COptions>::CXprImplementation::fs_StrToData
 		(
-			tf_CData const * &_pStr
+			DMibAdvancesWithin tf_CData const * &_pStr
 			, tf_CReturn _FailValue
 			, tf_CTerm const *_pStrTerminators
 		)

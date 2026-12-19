@@ -28,7 +28,7 @@ namespace NMib::NStr
 
 	template <typename t_CChar, CStrTypeUnderlying t_Type, typename t_CParams>
 	template <typename tf_CData, typename tf_CReturn>
-	inline_small tf_CReturn TCStrTraits<t_CChar, t_Type, t_CParams>::fs_StrToIntBase10ParseNoSign(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	inline_small tf_CReturn TCStrTraits<t_CChar, t_Type, t_CParams>::fs_StrToIntBase10ParseNoSign(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		return fg_StrToIntBase10ParseNoSign(_pStr, _FailValue);
 	}
@@ -51,7 +51,7 @@ namespace NMib::NStr
 	template <typename tf_CData, typename tf_CReturn>
 	inline_small auto TCStrTraits<t_CChar, t_Type, t_CParams>::fs_StrToIntParse
 		(
-			tf_CData const * &_pStr
+			DMibAdvancesWithin tf_CData const * &_pStr
 			, tf_CReturn _FailValue
 			, tf_CData const *_pStrTerminators
 			, bool _bDontFail
@@ -64,14 +64,14 @@ namespace NMib::NStr
 
 	template <typename t_CChar, CStrTypeUnderlying t_Type, typename t_CParams>
 	template <typename tf_CData, typename tf_CReturn>
-	inline_small tf_CReturn TCStrTraits<t_CChar, t_Type, t_CParams>::fs_StrToIntParseHex(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	inline_small tf_CReturn TCStrTraits<t_CChar, t_Type, t_CParams>::fs_StrToIntParseHex(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		return fg_StrToIntParseHex(_pStr, _FailValue, _FailValue);
 	}
 
 	template <typename t_CChar, CStrTypeUnderlying t_Type, typename t_CParams>
 	template <typename tf_CData, typename tf_CReturn>
-	inline_small tf_CReturn TCStrTraits<t_CChar, t_Type, t_CParams>::fs_StrToIntParseHex(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CData _Terminator)
+	inline_small tf_CReturn TCStrTraits<t_CChar, t_Type, t_CParams>::fs_StrToIntParseHex(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CData _Terminator)
 	{
 		return fg_StrToIntParseHex(_pStr, _FailValue);
 	}

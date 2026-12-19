@@ -29,7 +29,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CParser, typename t_CFloatType>
-	bool TCStrParseType_Float<t_CParser, t_CFloatType>::f_ParseData(CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const
+	bool TCStrParseType_Float<t_CParser, t_CFloatType>::f_ParseData(DMibAdvancesWithin CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const
 	{
 		COptionsFloat Options;
 		CChar Terminator = *CSuper::fs_ParseOptions(*this, Options, _pFormat, _ArgData);

@@ -110,7 +110,7 @@ namespace NMib::NStr
 			inline_small static CType fs_BitwiseNot(CType const &_Right);
 
 			template <typename tf_CData, typename tf_CReturn, typename tf_CTerm>
-			inline_small static tf_CReturn fs_StrToData(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators);
+			inline_small static tf_CReturn fs_StrToData(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators);
 
 			template <typename tf_CArgument>
 			inline_small static auto fs_GetArgumentValue(tf_CArgument *_pArg) -> decltype(_pArg->f_Get_aint());

@@ -55,7 +55,7 @@ namespace NMib::NStr
 		virtual fp32 f_Get_fp32() const = 0;
 		virtual fp64 f_Get_fp64() const = 0;
 		virtual aint f_Get_Str(CChar *_pStr, aint _MaxChars) const;
-		virtual bool f_ParseData(CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const = 0;
+		virtual bool f_ParseData(DMibAdvancesWithin CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const = 0;
 
 		template <typename tf_CParseType, typename tf_COptions>
 		inline_small static CChar const *fs_ParseOptions(tf_CParseType const &_Parser, tf_COptions &_Options, DMibReturnsPart() CChar const *_pParse, t_CParser const &_ArgData);
@@ -66,7 +66,7 @@ namespace NMib::NStr
 		TICStrParseType *m_pNextParse;
 
 	private:
-		inline_small CChar const *fp_GetNextParse(COption &_NewParse, CChar const * &_pParse) const;
+		inline_small CChar const *fp_GetNextParse(COption &_NewParse, DMibAdvancesWithin CChar const * &_pParse) const;
 	};
 
 	template <typename t_CStrTraits>

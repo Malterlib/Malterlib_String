@@ -27,7 +27,7 @@ namespace NMib::NStr
 		template <typename tf_CData>
 		static inline_small tf_CData fs_CharLowerCase(tf_CData _Character);
 		template <typename tf_CData, typename tf_CReturn>
-		static inline_small tf_CReturn fs_StrToIntBase10ParseNoSign(tf_CData const * &_pStr, tf_CReturn _FailValue);
+		static inline_small tf_CReturn fs_StrToIntBase10ParseNoSign(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue);
 		template <typename tf_CData, typename tf_CReturn>
 		static inline_small tf_CReturn fs_StrToIntBase10NoSign(tf_CData const *_pStr, tf_CReturn _FailValue);
 		template <typename tf_CData, typename tf_CReturn>
@@ -35,7 +35,7 @@ namespace NMib::NStr
 		template <typename tf_CData, typename tf_CReturn>
 		static inline_small auto fs_StrToIntParse
 			(
-				tf_CData const * &_pStr
+				DMibAdvancesWithin tf_CData const * &_pStr
 				, tf_CReturn _FailValue
 				, tf_CData const *_pStrTerminators = nullptr
 				, bool _bDontFail = false
@@ -44,9 +44,9 @@ namespace NMib::NStr
 			-> tf_CReturn
 		;
 		template <typename tf_CData, typename tf_CReturn>
-		static inline_small tf_CReturn fs_StrToIntParseHex(tf_CData const * &_pStr, tf_CReturn _FailValue);
+		static inline_small tf_CReturn fs_StrToIntParseHex(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue);
 		template <typename tf_CData, typename tf_CReturn>
-		static inline_small tf_CReturn fs_StrToIntParseHex(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CData _Terminator);
+		static inline_small tf_CReturn fs_StrToIntParseHex(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CData _Terminator);
 		template <typename tf_CData>
 		static inline_small umint fs_StrLen(tf_CData const *_pStr);
 		template <typename tf_CData>

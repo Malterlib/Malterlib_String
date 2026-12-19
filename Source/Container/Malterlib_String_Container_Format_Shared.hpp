@@ -648,7 +648,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CFormatter>
-	inline_small void TICStrFormatType<t_CFormatter>::fp_GetNextFormat(COption &_NewFormat, CChar const * &_pFormat) const
+	inline_small void TICStrFormatType<t_CFormatter>::fp_GetNextFormat(COption &_NewFormat, DMibAdvancesWithin CChar const * &_pFormat) const
 	{
 		// Parse for characters, and end if , or } is found
 		CChar const *pFormat = _pFormat;

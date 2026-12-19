@@ -6,7 +6,17 @@
 namespace NMib::NStr
 {
 	template <bool tf_bUseMaxLen, typename tf_CData, typename tf_CReturn, typename tf_CTerm>
-	tf_CReturn fg_StrToIntParse(tf_CData const * &_pStr, umint _MaxLen, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, int32 _ParseMode, bool *_pFailed)
+	auto fg_StrToIntParse
+		(
+			DMibAdvancesWithin tf_CData const * &_pStr
+			, umint _MaxLen
+			, tf_CReturn _FailValue
+			, tf_CTerm const *_pStrTerminators
+			, bool _bDontFail
+			, int32 _ParseMode
+			, bool *_pFailed
+		)
+		-> tf_CReturn
 	{
 		using CNumber = TCConditional<NTraits::cIsSame<tf_CReturn, bool>, uint8, tf_CReturn>;
 		CNumber DestNumber = 0;
@@ -302,19 +312,29 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm>
-	tf_CReturn fg_StrToIntParse(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, int32 _ParseMode, bool *_pFailed)
+	tf_CReturn fg_StrToIntParse(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, int32 _ParseMode, bool *_pFailed)
 	{
 		return fg_StrToIntParse<false>(_pStr, 0, _FailValue, _pStrTerminators, _bDontFail, _ParseMode, _pFailed);
 	}
 
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm>
-	tf_CReturn fg_StrToIntParse(tf_CData const * &_pStr, umint _MaxLen, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, int32 _ParseMode, bool *_pFailed)
+	auto fg_StrToIntParse
+		(
+			DMibAdvancesWithin tf_CData const * &_pStr
+			, umint _MaxLen
+			, tf_CReturn _FailValue
+			, tf_CTerm const *_pStrTerminators
+			, bool _bDontFail
+			, int32 _ParseMode
+			, bool *_pFailed
+		)
+		-> tf_CReturn
 	{
 		return fg_StrToIntParse<true>(_pStr, _MaxLen, _FailValue, _pStrTerminators, _bDontFail, _ParseMode, _pFailed);
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	inline_medium tf_CReturn fg_StrToIntParseHex(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CData _Terminator)
+	inline_medium tf_CReturn fg_StrToIntParseHex(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CData _Terminator)
 	{
 		tf_CReturn DestNumber = 0;
 
@@ -379,7 +399,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	inline_medium tf_CReturn fg_StrToIntParseHex(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	inline_medium tf_CReturn fg_StrToIntParseHex(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		tf_CReturn DestNumber = 0;
 
@@ -442,7 +462,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	inline_medium tf_CReturn fg_StrToIntParseHexNoSign(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	inline_medium tf_CReturn fg_StrToIntParseHexNoSign(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		tf_CReturn DestNumber = 0;
 
@@ -490,7 +510,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	inline_medium tf_CReturn fg_StrToIntParseHexNoSign(tf_CData const * &_pStr, umint _MaxLen, tf_CReturn _FailValue)
+	inline_medium tf_CReturn fg_StrToIntParseHexNoSign(DMibAdvancesWithin tf_CData const * &_pStr, umint _MaxLen, tf_CReturn _FailValue)
 	{
 		tf_CReturn DestNumber = 0;
 
@@ -541,7 +561,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	tf_CReturn fg_StrToIntBase10Parse(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	tf_CReturn fg_StrToIntBase10Parse(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		tf_CReturn DestNumber = 0;
 		tf_CData const *pParseStr = _pStr;
@@ -592,7 +612,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	inline_large tf_CReturn fg_StrToIntBase10ParseNoSign(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	inline_large tf_CReturn fg_StrToIntBase10ParseNoSign(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		tf_CReturn DestNumber = 0;
 		tf_CData const *pParseStr = _pStr;
@@ -631,7 +651,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	tf_CReturn fg_StrToIntParse(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	tf_CReturn fg_StrToIntParse(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		return fg_StrToIntParse(_pStr, _FailValue, (ch8 const *)nullptr, true);
 	}
@@ -658,13 +678,13 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	tf_CReturn fg_StrToIntParseExact(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	tf_CReturn fg_StrToIntParseExact(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		return fg_StrToIntParse(_pStr, _FailValue, (ch8 const *)nullptr, false);
 	}
 
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm>
-	tf_CReturn fg_StrToIntParseExact(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators)
+	tf_CReturn fg_StrToIntParseExact(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators)
 	{
 		return fg_StrToIntParse(_pStr, _FailValue, _pStrTerminators, false);
 	}

@@ -6,7 +6,8 @@
 namespace NMib::NStr
 {
 	template <bool tf_bUseMaxLen, typename tf_CData, typename tf_CReturn, typename tf_CTerm, typename tf_CPoints>
-	tf_CReturn fg_StrToFloatParse(tf_CData const * &_pStr, umint _MaxLen, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, tf_CPoints const *_pPoints)
+	auto fg_StrToFloatParse(DMibAdvancesWithin tf_CData const * &_pStr, umint _MaxLen, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, tf_CPoints const *_pPoints)
+		-> tf_CReturn
 	{
 		tf_CReturn DestNumber = tf_CReturn::fs_Zero();
 		tf_CReturn DestDecimals = tf_CReturn::fs_Zero();
@@ -207,13 +208,14 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm, typename tf_CPoints>
-	tf_CReturn fg_StrToFloatParse(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, tf_CPoints const *_pPoints)
+	tf_CReturn fg_StrToFloatParse(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, tf_CPoints const *_pPoints)
 	{
 		return fg_StrToFloatParse<false>(_pStr, 0, _FailValue, _pStrTerminators, _bDontFail, _pPoints);
 	}
 
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm, typename tf_CPoints>
-	tf_CReturn fg_StrToFloatParse(tf_CData const * &_pStr, umint _MaxLen, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, tf_CPoints const *_pPoints)
+	auto fg_StrToFloatParse(DMibAdvancesWithin tf_CData const * &_pStr, umint _MaxLen, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail, tf_CPoints const *_pPoints)
+		-> tf_CReturn
 	{
 		return fg_StrToFloatParse<true>(_pStr, _MaxLen, _FailValue, _pStrTerminators, _bDontFail, _pPoints);
 	}
@@ -243,19 +245,19 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm>
-	tf_CReturn fg_StrToFloatParse(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail)
+	tf_CReturn fg_StrToFloatParse(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators, bool _bDontFail)
 	{
 		return fg_StrToFloatParse(_pStr, _FailValue, _pStrTerminators, _bDontFail, (ch8 const *)nullptr);
 	}
 
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm>
-	tf_CReturn fg_StrToFloatParse(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators)
+	tf_CReturn fg_StrToFloatParse(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators)
 	{
 		return fg_StrToFloatParse(_pStr, _FailValue, _pStrTerminators, true, (ch8 const *)nullptr);
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	tf_CReturn fg_StrToFloatParse(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	tf_CReturn fg_StrToFloatParse(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		return fg_StrToFloatParse(_pStr, _FailValue, (ch8 const *)nullptr, true, (ch8 const *)nullptr);
 	}
@@ -279,13 +281,13 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm>
-	tf_CReturn fg_StrToFloatParseExact(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators)
+	tf_CReturn fg_StrToFloatParseExact(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators)
 	{
 		return fg_StrToFloatParse(_pStr, _FailValue, _pStrTerminators, false, (ch8 const *)nullptr);
 	}
 
 	template <typename tf_CData, typename tf_CReturn>
-	tf_CReturn fg_StrToFloatParseExact(tf_CData const * &_pStr, tf_CReturn _FailValue)
+	tf_CReturn fg_StrToFloatParseExact(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue)
 	{
 		return fg_StrToFloatParse(_pStr, _FailValue, (ch8 const *)nullptr, false, (ch8 const *)nullptr);
 	}

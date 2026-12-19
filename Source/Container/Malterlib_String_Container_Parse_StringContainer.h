@@ -31,7 +31,7 @@ namespace NMib::NStr
 		TCStrParseType_TStr &operator = (TCStrParseType_TStr const &_Value) = delete;
 
 		virtual umint f_Destruct() override;
-		virtual bool f_ParseData(CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const override;
+		virtual bool f_ParseData(DMibAdvancesWithin CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const override;
 		virtual aint f_Get_aint() const override;
 		virtual fp32 f_Get_fp32() const override;
 		virtual fp64 f_Get_fp64() const override;

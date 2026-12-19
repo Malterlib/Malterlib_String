@@ -271,7 +271,7 @@ namespace NMib::NStr
 	constexpr EMatchWildcardResult fg_StrMatchWildcard(tf_CData1 const *_pStr, tf_CData2 const *_pPattern);
 
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr EMatchWildcardResult fg_StrMatchWildcardParse(tf_CData1 const * &_pStr, tf_CData2 const *_pPattern);
+	constexpr EMatchWildcardResult fg_StrMatchWildcardParse(DMibAdvancesWithin tf_CData1 const * &_pStr, tf_CData2 const *_pPattern);
 
 	template <EMatchWildcardResult tf_Result = EMatchWildcardResult_WholeStringMatchedAndPatternExhausted, typename tf_CStr, typename tf_CContainer>
 	bool fg_StrMatchesAnyWildcardInContainerKeys(tf_CStr const &_String, tf_CContainer const &_Container);
@@ -469,44 +469,44 @@ namespace NMib::NStr
 	constexpr inline_large bool fg_CharIsLowerCaseAnsiAlphabetical(tf_CData const _Character);
 
 	template <ch8 tf_EscapeChar, typename tf_CChar>
-	constexpr bool fg_ParseEscape(tf_CChar const * &_pParse, tf_CChar _Abort);
+	constexpr bool fg_ParseEscape(DMibAdvancesWithin tf_CChar const * &_pParse, tf_CChar _Abort);
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseWhiteSpace(tf_CChar const * &_pParse);
+	constexpr void fg_ParseWhiteSpace(DMibAdvancesWithin tf_CChar const * &_pParse);
 	template <typename tf_CChar>
 	constexpr void fg_ParseWhiteSpace(tf_CChar * &_pParse);
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseToEndOfLine(tf_CChar const * &_pParse);
+	constexpr void fg_ParseToEndOfLine(DMibAdvancesWithin tf_CChar const * &_pParse);
 	template <typename tf_CChar>
 	constexpr void fg_ParseToEndOfLine(tf_CChar * &_pParse);
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseWhiteSpaceNoLines(tf_CChar const * &_pParse);
+	constexpr void fg_ParseWhiteSpaceNoLines(DMibAdvancesWithin tf_CChar const * &_pParse);
 
 	template <typename tf_CChar>
-	constexpr bool fg_ParseEndOfLine(tf_CChar const * &_pParse);
+	constexpr bool fg_ParseEndOfLine(DMibAdvancesWithin tf_CChar const * &_pParse);
 
 	template <typename tf_CChar>
 	constexpr bool fg_ParseEndOfLine(tf_CChar * &_pParse);
 
 	template <typename tf_CChar, typename tf_CSeparators>
-	constexpr void fg_ParseNonWhiteSpaceAndSeparators(tf_CChar const * &_pParse, tf_CSeparators const *_pSeparators);
+	constexpr void fg_ParseNonWhiteSpaceAndSeparators(DMibAdvancesWithin tf_CChar const * &_pParse, tf_CSeparators const *_pSeparators);
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseAlpha(tf_CChar const * &_pParse);
+	constexpr void fg_ParseAlpha(DMibAdvancesWithin tf_CChar const * &_pParse);
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseAlphaNumeric(tf_CChar const * &_pParse);
+	constexpr void fg_ParseAlphaNumeric(DMibAdvancesWithin tf_CChar const * &_pParse);
 
 	template <typename tf_CChar>
-	constexpr void fg_ParseNumeric(tf_CChar const * &_pParse);
+	constexpr void fg_ParseNumeric(DMibAdvancesWithin tf_CChar const * &_pParse);
 
 	template <typename tf_CChar, typename tf_CChar1>
-	constexpr void fg_ParseAlphaNumericAndChars(tf_CChar const * &_pParse, tf_CChar1 const *_pChars);
+	constexpr void fg_ParseAlphaNumericAndChars(DMibAdvancesWithin tf_CChar const * &_pParse, tf_CChar1 const *_pChars);
 
 	template <typename tf_CChar, typename tf_CSeparators>
-	constexpr void fg_ParseWhiteSpaceAndSeparators(tf_CChar const * &_pParse, tf_CSeparators const *_pSeparators);
+	constexpr void fg_ParseWhiteSpaceAndSeparators(DMibAdvancesWithin tf_CChar const * &_pParse, tf_CSeparators const *_pSeparators);
 }
 
 #ifndef DMibPNoShortCuts

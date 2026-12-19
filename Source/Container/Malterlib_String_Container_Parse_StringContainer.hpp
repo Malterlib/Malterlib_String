@@ -60,7 +60,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CParser, typename t_CStrTraitsIn>
-	bool TCStrParseType_TStr<t_CParser, t_CStrTraitsIn>::f_ParseData(CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const
+	bool TCStrParseType_TStr<t_CParser, t_CStrTraitsIn>::f_ParseData(DMibAdvancesWithin CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const
 	{
 		COptionsStr Options;
 		CChar const *pStartNext = CSuper::fs_ParseOptions(*this, Options, _pFormat, _ArgData);

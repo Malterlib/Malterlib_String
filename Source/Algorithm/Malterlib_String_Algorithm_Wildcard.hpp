@@ -6,7 +6,7 @@
 namespace NMib::NStr
 {
 	template <typename tf_CData1, typename tf_CData2>
-	constexpr EMatchWildcardResult fg_StrMatchWildcardParse(tf_CData1 const * &_pStr, tf_CData2 const *_pPattern)
+	constexpr EMatchWildcardResult fg_StrMatchWildcardParse(DMibAdvancesWithin tf_CData1 const * &_pStr, tf_CData2 const *_pPattern)
 	{
 		tf_CData1 const *pParse = _pStr;
 		tf_CData2 const *pPattern = _pPattern;

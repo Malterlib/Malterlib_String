@@ -241,7 +241,7 @@ namespace NMib::NStr
 		static inline_small void fs_AddSubStrToStrSimple(CString &_String, aint &_CurrentStrLen, tf_COptions const &_Options, CChar const *_pSubStr, umint _SubStrLen);
 
 	protected:
-		inline_small void fp_GetNextFormat(COption &_NewFormat, CChar const * &_pFormat) const;
+		inline_small void fp_GetNextFormat(COption &_NewFormat, DMibAdvancesWithin CChar const * &_pFormat) const;
 
 		template <typename tf_CChar>
 		void fp_ReportParseError(CString &_String, aint &_CurrentStrLen, tf_CChar const *_pStr, umint _MaxLen = TCLimitsInt<umint>::mc_Max) const;
@@ -253,7 +253,7 @@ namespace NMib::NStr
 		inline_never auto fp_EvalExpressionRecursive
 			(
 				TICStrFormatType_ParseOptionsArgs<tf_CData, tf_CFormatType, tf_COptions> &_Args
-				, CChar const * &_pParse
+				, DMibAdvancesWithin CChar const * &_pParse
 				, bool &_bError
 				, bool _bExitAtValue
 			)

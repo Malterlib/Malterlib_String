@@ -96,7 +96,7 @@ namespace NMib::NStr
 	inline_never auto TICStrFormatType<t_CFormatter>::fp_EvalExpressionRecursive
 		(
 			TICStrFormatType_ParseOptionsArgs<tf_CData, tf_CFormatType, tf_COptions> &_Args
-			, CChar const * &_pParse
+			, DMibAdvancesWithin CChar const * &_pParse
 			, bool &_bError
 			, bool _bExitAtValue
 		)

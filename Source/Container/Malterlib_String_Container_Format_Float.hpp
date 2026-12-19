@@ -210,7 +210,7 @@ namespace NMib::NStr
 	>
 	template <typename tf_CData, typename tf_CReturn, typename tf_CTerm>
 	inline_small auto TCStrFormatType_Float<t_CFormatter, t_SignBits, t_ExponentBits, t_MantissaBits, t_PaddingBits, t_CImplicitFloat, t_bDummyOptimize, t_CIntegerStorage, t_bReference>
-		::CXprImplementation::fs_StrToData(tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators)
+		::CXprImplementation::fs_StrToData(DMibAdvancesWithin tf_CData const * &_pStr, tf_CReturn _FailValue, tf_CTerm const *_pStrTerminators)
 		-> tf_CReturn
 	{
 		return fg_StrToFloatParseExact(_pStr, _FailValue, _pStrTerminators);

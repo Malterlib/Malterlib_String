@@ -493,7 +493,7 @@ namespace NMib::NStr
 	}
 
 	template <ch8 tf_EscapeChar, typename tf_CChar>
-	constexpr bool fg_ParseEscape(tf_CChar const * &_pParse, tf_CChar _Abort)
+	constexpr bool fg_ParseEscape(DMibAdvancesWithin tf_CChar const * &_pParse, tf_CChar _Abort)
 	{
 		auto *pParse = _pParse;
 		bool bRet = false;

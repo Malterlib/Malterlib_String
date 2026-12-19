@@ -72,7 +72,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CParser, typename t_CIntType>
-	bool TCStrParseType_Int<t_CParser, t_CIntType>::f_ParseData(CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const
+	bool TCStrParseType_Int<t_CParser, t_CIntType>::f_ParseData(DMibAdvancesWithin CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const
 	{
 		COptionsInt Options;
 #if 1

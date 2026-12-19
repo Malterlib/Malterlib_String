@@ -169,7 +169,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CParser>
-	inline_small auto TICStrParseType<t_CParser>::fp_GetNextParse(COption &_NewParse, CChar const * &_pParse) const -> CChar const *
+	inline_small auto TICStrParseType<t_CParser>::fp_GetNextParse(COption &_NewParse, DMibAdvancesWithin CChar const * &_pParse) const -> CChar const *
 	{
 		// Parse for characters, and end if , or } is found
 		CChar const *pParse = _pParse;
