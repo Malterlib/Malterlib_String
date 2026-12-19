@@ -53,7 +53,7 @@ namespace NMib::NStr
 		if (_Index >= MaxLen)
 		{
 			static CChar s_SafeWrite;
-			return s_SafeWrite;
+			return fg_Unannotated(s_SafeWrite);
 		}
 
 		return CImp::f_GetStrWritable()[_Index];

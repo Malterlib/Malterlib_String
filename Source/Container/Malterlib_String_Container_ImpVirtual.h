@@ -11,7 +11,7 @@ namespace NMib::NStr
 	struct TICStrImp_Virtual
 	{
 		virtual void f_Destroy() = 0;
-		virtual typename t_CStrTraits::CChar *f_GetStr() = 0;
+		DMibReturnsPart() virtual typename t_CStrTraits::CChar *f_GetStr() = 0;
 		virtual bool f_IsEmpty() = 0;
 		virtual aint f_CreateWritableBuffer(aint _Length, bool _bDiscard) = 0;
 		virtual aint f_GetAllocLength() = 0;
@@ -24,7 +24,7 @@ namespace NMib::NStr
 	struct TCStrImp_Virtual_PtrWrapper : public TCStr<TCTCStrTraits<typename t_CTStrTraits::CStrTraits, TICStrImp_Virtual<typename t_CTStrTraits::CStrTraits, umint>>>
 	{
 		virtual void f_Destroy();
-		virtual typename t_CTStrTraits::CStrTraits::CChar const *f_GetStr() const;
+		DMibReturnsPart() virtual typename t_CTStrTraits::CStrTraits::CChar const *f_GetStr() const;
 		virtual bool f_IsEmpty();
 		virtual aint f_CreateWritableBuffer(aint _Length, bool _bDiscard);
 		virtual aint f_GetAllocLength() const;
@@ -42,7 +42,7 @@ namespace NMib::NStr
 	struct TCStrImp_Virtual_TStrWrapper : public TCStr<TCTCStrTraits<typename t_CTStrTraits::CStrTraits, TICStrImp_Virtual<typename t_CTStrTraits::CStrTraits, umint>>>
 	{
 		virtual void f_Destroy();
-		virtual typename t_CTStrTraits::CStrTraits::CChar const *f_GetStr() const;
+		DMibReturnsPart() virtual typename t_CTStrTraits::CStrTraits::CChar const *f_GetStr() const;
 		virtual bool f_IsEmpty();
 		virtual aint f_CreateWritableBuffer(aint _Length, bool _bDiscard);
 		virtual aint f_GetAllocLength() const;

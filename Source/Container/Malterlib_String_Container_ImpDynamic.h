@@ -99,8 +99,8 @@ namespace NMib::NStr
 		void f_SetUserData(uint8 _Data);
 		uint8 f_GetUserData() const;
 
-		constexpr inline_small CChar const *f_GetStr() const;
-		inline_small CChar *f_GetStrWritable() const;
+		DMibReturnsPart() constexpr inline_small CChar const *f_GetStr() const;
+		DMibReturnsPart() inline_small CChar *f_GetStrWritable() const;
 
 		inline_small umint f_GetRefCount() const;
 
