@@ -127,14 +127,14 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CStrTraits>
-	inline_small auto TCStrParse<t_CStrTraits>::f_Parse(CChar const *_pToParse, aint &_nParsed, EParseFlag _ParseFlags) -> CChar const *
+	inline_small auto TCStrParse<t_CStrTraits>::f_Parse(DMibReturnsPart() CChar const *_pToParse, aint &_nParsed, EParseFlag _ParseFlags) -> CChar const *
 	{
 		mp_iCurrentArgument = 0;
 		return fs_ParseArgList(mp_pParseStr, _pToParse, *this, _ParseFlags, _nParsed);
 	}
 
 	template <typename t_CStrTraits>
-	inline_small auto TCStrParse<t_CStrTraits>::f_Parse(CChar const *_pToParse, EParseFlag _ParseFlags) -> CChar const *
+	inline_small auto TCStrParse<t_CStrTraits>::f_Parse(DMibReturnsPart() CChar const *_pToParse, EParseFlag _ParseFlags) -> CChar const *
 	{
 		mp_iCurrentArgument = 0;
 		aint nParsed;

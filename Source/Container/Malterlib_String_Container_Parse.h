@@ -58,7 +58,7 @@ namespace NMib::NStr
 		virtual bool f_ParseData(CChar const * &_pString, CChar const *_pFormat, t_CParser const &_ArgData) const = 0;
 
 		template <typename tf_CParseType, typename tf_COptions>
-		inline_small static CChar const *fs_ParseOptions(tf_CParseType const &_Parser, tf_COptions &_Options, CChar const *_pParse, t_CParser const &_ArgData);
+		inline_small static CChar const *fs_ParseOptions(tf_CParseType const &_Parser, tf_COptions &_Options, DMibReturnsPart() CChar const *_pParse, t_CParser const &_ArgData);
 
 		template <typename tf_COptions>
 		inline_small aint f_ParseOption(COption &_Option, tf_COptions &_Options, t_CParser const &_ArgData) const;
@@ -81,8 +81,8 @@ namespace NMib::NStr
 		inline_medium TICStrParseType<TCStrParse> const *f_GetArg(aint _iArgument) const;
 		void f_AddParse(TICStrParseType<TCStrParse> *_pParse, EStringParseTypeFlag _Flags);
 		inline_medium void *f_AllocSpace(umint _Size, EStringParseTypeFlag &_Flags);
-		inline_small CChar const *f_Parse(CChar const *_pToParse, aint &_nParsed, EParseFlag _ParseFlags = EParseFlag_None);
-		inline_small CChar const *f_Parse(CChar const *_pToParse, EParseFlag _ParseFlags = EParseFlag_None);
+		inline_small CChar const *f_Parse(DMibReturnsPart() CChar const *_pToParse, aint &_nParsed, EParseFlag _ParseFlags = EParseFlag_None);
+		inline_small CChar const *f_Parse(DMibReturnsPart() CChar const *_pToParse, EParseFlag _ParseFlags = EParseFlag_None);
 
 		static CChar const *fs_ParseArgList(CChar const *_pFormat, DMibReturnsPart() CChar const *_pParse, TCStrParse const &_DataArgs, EParseFlag _ParseFlags, aint &_nParsed);
 

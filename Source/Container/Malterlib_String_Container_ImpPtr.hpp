@@ -68,7 +68,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CStrTraits>
-	inline_small void TCStrImp_Ptr<t_CStrTraits>::f_SetConstPtr(CChar const *_pString, umint _Len)
+	inline_small void TCStrImp_Ptr<t_CStrTraits>::f_SetConstPtr(DMibKeepsArgument CChar const *_pString, umint _Len)
 	{
 		m_pData = (CChar *)_pString;
 		m_MaxLen = 0;

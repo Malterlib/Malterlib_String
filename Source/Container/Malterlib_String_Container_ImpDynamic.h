@@ -79,7 +79,7 @@ namespace NMib::NStr
 
 		constexpr TCStrImp_Dynamic() = default;
 		inline_medium constexpr TCStrImp_Dynamic(TCStrImp_Dynamic const &_From);
-		constexpr TCStrImp_Dynamic(CData const &_Data);
+		constexpr TCStrImp_Dynamic(DMibKeepsArgument DMibCastsAwayConst CData const &_Data);
 		inline_medium TCStrImp_Dynamic(TCStrImp_Dynamic &&_From);
 
 		constexpr ~TCStrImp_Dynamic();

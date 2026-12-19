@@ -108,7 +108,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CStrTraits>
-	constexpr TCStrImp_Dynamic<t_CStrTraits>::TCStrImp_Dynamic(CData const &_Data)
+	constexpr TCStrImp_Dynamic<t_CStrTraits>::TCStrImp_Dynamic(DMibKeepsArgument DMibCastsAwayConst CData const &_Data)
 		: m_pData(const_cast<CData *>(&_Data))
 	{
 	}

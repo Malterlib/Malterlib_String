@@ -20,7 +20,7 @@ namespace NMib::NStr
 		inline_small void f_Assign(TCStrImp_Ptr const &_Str);
 
 		inline_small void f_SetPtr(CChar *_pString, umint _Len);
-		inline_small void f_SetConstPtr(CChar const *_pString, umint _Len);
+		inline_small void f_SetConstPtr(DMibKeepsArgument CChar const *_pString, umint _Len);
 
 		DMibReturnsReachable() inline_small CChar const *f_GetStr() const;
 		DMibReturnsReachable() inline_small CChar *f_GetStrWritable();

@@ -182,7 +182,7 @@ namespace NMib::NStr
 					nValidChars += _Len;
 					return !_bValid;
 				}
-				, (uch8 *)_pStr
+				, (uch8 const *)_pStr
 				, _Len
 				, _Flags
 			)
@@ -237,7 +237,7 @@ namespace NMib::NStr
 
 		fg_ProcessUTF8
 			(
-				[&](uch8 *_pStr, umint _Length, bool _bValid) inline_always_lambda -> bool
+				[&](uch8 const *_pStr, umint _Length, bool _bValid) inline_always_lambda -> bool
 				{
 					if (_bValid)
 					{
@@ -251,7 +251,7 @@ namespace NMib::NStr
 					}
 					return false;
 				}
-				, (uch8 *)_Str.f_GetStr()
+				, (uch8 const *)_Str.f_GetStr()
 				, _Str.f_GetLen()
 				, _Flags
 			)

@@ -131,19 +131,19 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CChar, umint tf_Size>
-	TCEnableIf<sizeof(tf_CChar) == 1, CStrIteratorUTF8> fg_GetUnicodeIterator(tf_CChar const *_pStr, umint _Len)
+	TCEnableIf<sizeof(tf_CChar) == 1, CStrIteratorUTF8> fg_GetUnicodeIterator(DMibReturnsPart() tf_CChar const *_pStr, umint _Len)
 	{
 		return CStrIteratorUTF8((ch8 const *)_pStr, _Len);
 	}
 
 	template <typename tf_CChar, umint tf_Size>
-	TCEnableIf<sizeof(tf_CChar) == 2, CStrIteratorUTF16> fg_GetUnicodeIterator(tf_CChar const *_pStr, umint _Len)
+	TCEnableIf<sizeof(tf_CChar) == 2, CStrIteratorUTF16> fg_GetUnicodeIterator(DMibReturnsPart() tf_CChar const *_pStr, umint _Len)
 	{
 		return CStrIteratorUTF16((ch16 const *)_pStr, _Len);
 	}
 
 	template <typename tf_CChar, umint tf_Size>
-	TCEnableIf<sizeof(tf_CChar) == 4, TCStrIteratorUnicode<ch32>> fg_GetUnicodeIterator(tf_CChar const *_pStr, umint _Len)
+	TCEnableIf<sizeof(tf_CChar) == 4, TCStrIteratorUnicode<ch32>> fg_GetUnicodeIterator(DMibReturnsPart() tf_CChar const *_pStr, umint _Len)
 	{
 		return TCStrIteratorUnicode<ch32>((ch32 const *)_pStr, _Len);
 	}

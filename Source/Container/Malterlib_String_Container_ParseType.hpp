@@ -240,7 +240,8 @@ namespace NMib::NStr
 
 	template <typename t_CParser>
 	template <typename tf_CParseType, typename tf_COptions>
-	inline_small auto TICStrParseType<t_CParser>::fs_ParseOptions(tf_CParseType const &_Parser, tf_COptions &_Options, CChar const *_pParse, t_CParser const &_ArgData) -> CChar const *
+	inline_small auto TICStrParseType<t_CParser>::fs_ParseOptions(tf_CParseType const &_Parser, tf_COptions &_Options, DMibReturnsPart() CChar const *_pParse, t_CParser const &_ArgData)
+		-> CChar const *
 	{
 		CChar const *pRet = _pParse;
 		while (_pParse)
