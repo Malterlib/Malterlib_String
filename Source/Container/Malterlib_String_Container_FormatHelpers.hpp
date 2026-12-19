@@ -5,17 +5,17 @@
 
 namespace NMib::NStr
 {
-	static inline CStrNonTracked::CFormat fg_GetStringFormat(ch8 const *_pFormat)
+	static inline CStrNonTracked::CFormat fg_GetStringFormat(DMibReturnsPart() ch8 const *_pFormat)
 	{
 		return CStrNonTracked::CFormat(_pFormat);
 	}
 
-	static inline CWStrNonTracked::CFormat fg_GetStringFormat(ch16 const *_pFormat)
+	static inline CWStrNonTracked::CFormat fg_GetStringFormat(DMibReturnsPart() ch16 const *_pFormat)
 	{
 		return CWStrNonTracked::CFormat(_pFormat);
 	}
 
-	static inline CUStrNonTracked::CFormat fg_GetStringFormat(ch32 const *_pFormat)
+	static inline CUStrNonTracked::CFormat fg_GetStringFormat(DMibReturnsPart() ch32 const *_pFormat)
 	{
 		return CUStrNonTracked::CFormat(_pFormat);
 	}

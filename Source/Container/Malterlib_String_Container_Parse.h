@@ -84,7 +84,7 @@ namespace NMib::NStr
 		inline_small CChar const *f_Parse(CChar const *_pToParse, aint &_nParsed, EParseFlag _ParseFlags = EParseFlag_None);
 		inline_small CChar const *f_Parse(CChar const *_pToParse, EParseFlag _ParseFlags = EParseFlag_None);
 
-		static CChar const *fs_ParseArgList(CChar const *_pFormat, CChar const *_pParse, TCStrParse const &_DataArgs, EParseFlag _ParseFlags, aint &_nParsed);
+		static CChar const *fs_ParseArgList(CChar const *_pFormat, DMibReturnsPart() CChar const *_pParse, TCStrParse const &_DataArgs, EParseFlag _ParseFlags, aint &_nParsed);
 
 		template <typename tf_CType>
 		inline_small TCStrParse &operator >> (tf_CType &_Type);

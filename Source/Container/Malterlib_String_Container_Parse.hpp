@@ -150,7 +150,8 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CStrTraits>
-	auto TCStrParse<t_CStrTraits>::fs_ParseArgList(CChar const *_pFormat, CChar const *_pParse, TCStrParse const &_DataArgs, EParseFlag _ParseFlags, aint &_nParsed) -> CChar const *
+	auto TCStrParse<t_CStrTraits>::fs_ParseArgList(CChar const *_pFormat, DMibReturnsPart() CChar const *_pParse, TCStrParse const &_DataArgs, EParseFlag _ParseFlags, aint &_nParsed)
+		-> CChar const *
 	{
 		CChar const *pFormat = _pFormat;
 		CChar const *pParse = _pParse;
