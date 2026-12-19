@@ -6,7 +6,7 @@
 namespace NMib::NStr
 {
 	template <typename tf_CType>
-	CStrFormatBinaryWrapper::CStrFormatBinaryWrapper(tf_CType const &_Data)
+	CStrFormatBinaryWrapper::CStrFormatBinaryWrapper(DMibKeepsArgument tf_CType const &_Data)
 		: mp_pData((void const *)&_Data)
 		, mp_Size(sizeof(_Data))
 	{
@@ -150,7 +150,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CTCStrTraits>
-	inline_medium TCFormat<t_CTCStrTraits>::TCFormat(CChar const *_pFormatStr)
+	inline_medium TCFormat<t_CTCStrTraits>::TCFormat(DMibKeepsArgument CChar const *_pFormatStr)
 	{
 		mp_pFormatStr = _pFormatStr;
 		mp_pFormats = mp_StaticFormatStorage;
@@ -160,7 +160,7 @@ namespace NMib::NStr
 
 	template <typename t_CTCStrTraits>
 	template <typename tf_CTCStrTraits>
-	inline_medium TCFormat<t_CTCStrTraits>::TCFormat(TCStr<tf_CTCStrTraits> const &_Format)
+	inline_medium TCFormat<t_CTCStrTraits>::TCFormat(DMibKeepsArgument TCStr<tf_CTCStrTraits> const &_Format)
 	{
 		mp_pFormatStr = _Format;
 		mp_pFormats = mp_StaticFormatStorage;
@@ -254,7 +254,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CTCStrTraits>
-	void TCFormat<t_CTCStrTraits>::f_SetFormatStr(CChar const *_pFormatStr)
+	void TCFormat<t_CTCStrTraits>::f_SetFormatStr(DMibKeepsArgument CChar const *_pFormatStr)
 	{
 		mp_pFormatStr = _pFormatStr;
 	}

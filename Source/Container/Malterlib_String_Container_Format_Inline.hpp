@@ -22,7 +22,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CFormatter, typename t_CToFormat, bool t_bReference>
-	inline_small TCStrFormatType_Inline<t_CFormatter, t_CToFormat, t_bReference>::TCStrFormatType_Inline(t_CToFormat const &_ToFormat)
+	inline_small TCStrFormatType_Inline<t_CFormatter, t_CToFormat, t_bReference>::TCStrFormatType_Inline(DMibKeepsArgument t_CToFormat const &_ToFormat)
 		: mp_ToFormat(_ToFormat)
 	{
 	}

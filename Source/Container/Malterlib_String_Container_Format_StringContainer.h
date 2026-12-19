@@ -41,7 +41,7 @@ namespace NMib::NStr
 			ECase m_Case = ECase_Default;
 		};
 
-		inline_small TCStrFormatType_TStr(TCStr<t_CStrTraitsIn> const &_Str);
+		inline_small TCStrFormatType_TStr(DMibKeepsArgument TCStr<t_CStrTraitsIn> const &_Str);
 		inline_small TCStrFormatType_TStr(TCStr<t_CStrTraitsIn> &&_Str);
 		inline_small TCStrFormatType_TStr(TCStr<t_CStrTraitsIn> const *_pStr);
 

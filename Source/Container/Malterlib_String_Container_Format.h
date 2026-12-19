@@ -38,9 +38,9 @@ namespace NMib::NStr
 		TCFormat(TCFormat &&_Other);
 		TCFormat(TCFormat const &_Other) = delete;
 
-		explicit inline_medium TCFormat(CChar const *_pFormatStr);
+		explicit inline_medium TCFormat(DMibKeepsArgument CChar const *_pFormatStr);
 		template <typename tf_CTCStrTraits>
-		explicit inline_medium TCFormat(TCStr<tf_CTCStrTraits> const &_Format);
+		explicit inline_medium TCFormat(DMibKeepsArgument TCStr<tf_CTCStrTraits> const &_Format);
 
 		~TCFormat();
 
@@ -66,7 +66,7 @@ namespace NMib::NStr
 		inline_small void f_FormatToStrConcat(TCStr<t_CTCStrTraits> &_Str) const;
 		inline_small void f_FormatArgumentsToStr(TCStr<t_CTCStrTraits> &_Str) const;
 		inline_small void f_FormatArgumentsToStrConcat(TCStr<t_CTCStrTraits> &_Str) const;
-		void f_SetFormatStr(CChar const *_pFormatStr);
+		void f_SetFormatStr(DMibKeepsArgument CChar const *_pFormatStr);
 		TCStr<t_CTCStrTraits> f_GetStr() const;
 		TCStr<t_CTCStrTraits> operator ^ (umint _nCopies) const;
 
@@ -140,8 +140,8 @@ namespace NMib::NStr
 	struct CStrFormatBinaryWrapper
 	{
 		template <typename tf_CType>
-		CStrFormatBinaryWrapper(tf_CType const &_Data);
-		CStrFormatBinaryWrapper(void const *_pData, umint _Size);
+		CStrFormatBinaryWrapper(DMibKeepsArgument tf_CType const &_Data);
+		CStrFormatBinaryWrapper(DMibKeepsArgument void const *_pData, umint _Size);
 
 		void const *f_GetArray() const;
 		umint f_GetSize() const;

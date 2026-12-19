@@ -5,7 +5,7 @@
 
 namespace NMib::NStr
 {
-	CStrFormatBinaryWrapper::CStrFormatBinaryWrapper(void const *_pData, umint _Size)
+	CStrFormatBinaryWrapper::CStrFormatBinaryWrapper(DMibKeepsArgument void const *_pData, umint _Size)
 		: mp_pData(_pData)
 		, mp_Size(_Size)
 	{

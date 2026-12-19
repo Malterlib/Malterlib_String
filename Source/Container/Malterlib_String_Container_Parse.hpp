@@ -98,7 +98,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CStrTraits>
-	inline_medium TCStrParse<t_CStrTraits>::TCStrParse(CChar const *_pParseStr)
+	inline_medium TCStrParse<t_CStrTraits>::TCStrParse(DMibKeepsArgument CChar const *_pParseStr)
 	{
 		mp_pParseStr = _pParseStr;
 		mp_pParses = mp_StaticParseStorage;

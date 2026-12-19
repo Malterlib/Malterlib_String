@@ -22,7 +22,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CStrTraits>
-	inline_small TCStrImp_Ptr<t_CStrTraits>::TCStrImp_Ptr(TCStrImp_Ptr const &_Str)
+	inline_small TCStrImp_Ptr<t_CStrTraits>::TCStrImp_Ptr(DMibKeepsArgument TCStrImp_Ptr const &_Str)
 		: m_pData(_Str.m_pData)
 		, m_MaxLen(0)
 		, m_Len(_Str.m_Len)

@@ -15,7 +15,7 @@ namespace NMib::NStr
 		TCStrSpan() = default;
 		TCStrSpan(TCStrSpan const &_Other) = default;
 		TCStrSpan(TCStrSpan &&_Other) = default;
-		TCStrSpan(CChar const *_pStr, umint _Length);
+		TCStrSpan(DMibKeepsArgument CChar const *_pStr, umint _Length);
 
 		TCStrSpan &operator = (TCStrSpan const &_Other) = default;
 		TCStrSpan &operator = (TCStrSpan &&_Other) = default;

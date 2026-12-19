@@ -6,7 +6,7 @@
 namespace NMib::NStr
 {
 	template <typename t_CStrTraitsTypes>
-	TCStrSpan<t_CStrTraitsTypes>::TCStrSpan(CChar const *_pStr, umint _Length)
+	TCStrSpan<t_CStrTraitsTypes>::TCStrSpan(DMibKeepsArgument CChar const *_pStr, umint _Length)
 		: mp_pStr(_pStr)
 		, mp_Length(_Length)
 	{

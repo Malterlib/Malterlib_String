@@ -12,7 +12,7 @@ namespace NMib::NStr
 
 		inline_small TCStrImp_Ptr();
 		inline_small TCStrImp_Ptr(TCStrImp_Ptr &&_Str);
-		inline_small TCStrImp_Ptr(TCStrImp_Ptr const &_Str);
+		inline_small TCStrImp_Ptr(DMibKeepsArgument TCStrImp_Ptr const &_Str);
 		inline_small TCStrImp_Ptr(CChar *_pString, umint _Len);
 		inline_small TCStrImp_Ptr(CChar const *_pString, umint _Len);
 

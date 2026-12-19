@@ -12,10 +12,10 @@ namespace NMib::NStr
 	{
 		using CUnsignedChar = NTraits::TCUnsigned<t_CChar>;
 
-		TCStrIteratorUnicode(t_CChar const *_pStr, umint _StrLen);
+		TCStrIteratorUnicode(DMibKeepsArgument t_CChar const *_pStr, umint _StrLen);
 
 		template <typename tf_CStrTraits>
-		TCStrIteratorUnicode(TCStr<tf_CStrTraits> const &_String);
+		TCStrIteratorUnicode(DMibKeepsArgument TCStr<tf_CStrTraits> const &_String);
 
 		TCStrIteratorUnicode &f_GetIterator();
 
@@ -37,7 +37,7 @@ namespace NMib::NStr
 	{
 		CStrIteratorUTF8(ch8 const *_pStr, umint _StrLen);
 		template <typename tf_CStrTraits>
-		CStrIteratorUTF8(TCStr<tf_CStrTraits> const &_String);
+		CStrIteratorUTF8(DMibKeepsArgument TCStr<tf_CStrTraits> const &_String);
 
 		umint f_GetLastWholeCodePointPos() const;
 		bool f_IsWholeCodePoint() const;
@@ -65,9 +65,9 @@ namespace NMib::NStr
 	// Input is already in native byte order; no signature detection or byte swapping.
 	struct CStrIteratorUTF16
 	{
-		CStrIteratorUTF16(ch16 const *_pStr, umint _StrLen);
+		CStrIteratorUTF16(DMibKeepsArgument ch16 const *_pStr, umint _StrLen);
 		template <typename tf_CStrTraits>
-		CStrIteratorUTF16(TCStr<tf_CStrTraits> const &_String);
+		CStrIteratorUTF16(DMibKeepsArgument TCStr<tf_CStrTraits> const &_String);
 
 		mark_nodebug inline_always operator ch32 () const;
 		mark_nodebug inline_always ch32 operator * () const;

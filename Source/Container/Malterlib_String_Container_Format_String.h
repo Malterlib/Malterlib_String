@@ -38,9 +38,9 @@ namespace NMib::NStr
 			aint m_Case;
 		};
 
-		inline_medium TCStrFormatType_String(t_CStrDataType const *_pStr);
-		inline_small TCStrFormatType_String(t_CStrDataType const *_pStr, aint _StrLen);
-		inline_small TCStrFormatType_String(t_CStrDataType const *_pStr, aint _StrLen, bool _bCheckSize);
+		inline_medium TCStrFormatType_String(DMibKeepsArgument t_CStrDataType const *_pStr);
+		inline_small TCStrFormatType_String(DMibKeepsArgument t_CStrDataType const *_pStr, aint _StrLen);
+		inline_small TCStrFormatType_String(DMibKeepsArgument t_CStrDataType const *_pStr, aint _StrLen, bool _bCheckSize);
 
 		virtual umint f_Destruct() override;
 		virtual void f_Move(t_CFormatter &_Formatter) override;

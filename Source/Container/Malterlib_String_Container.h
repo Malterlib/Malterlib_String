@@ -161,8 +161,8 @@ namespace NMib::NStr
 
 		inline_small void f_SetModified();
 
-		inline_small CChar const *f_GetStr() const;
-		inline_small CChar *f_GetStrUniqueWritable();
+		DMibReturnsPart() inline_small CChar const *f_GetStr() const;
+		DMibReturnsPart() inline_small CChar *f_GetStrUniqueWritable();
 		inline_small operator CChar const * () const;
 
 		constexpr inline_small bool f_IsEmpty() const;
@@ -170,7 +170,7 @@ namespace NMib::NStr
 
 		TCStrSpan<typename CStrTraits::CTypes> f_Span() const;
 
-		inline_large CChar *f_GetStr(umint _MaxLength);
+		DMibReturnsPart() inline_large CChar *f_GetStr(umint _MaxLength);
 
 		void f_TrimSize();
 
@@ -605,8 +605,8 @@ namespace NMib::NStr
 		template <typename tf_CData>
 		COrdering_Strong operator <=> (tf_CData const *_pRight) const noexcept;
 
-		inline_small CChar &operator [] (aint _Index);
-		inline_small CChar const &operator [] (aint _Index) const;
+		DMibReturnsPart() inline_small CChar &operator [] (aint _Index);
+		DMibReturnsPart() inline_small CChar const &operator [] (aint _Index) const;
 
 		inline_large TCStr &operator += (CFormat const &_Format);
 		inline_large TCStr &operator += (ch32 _ToAdd);

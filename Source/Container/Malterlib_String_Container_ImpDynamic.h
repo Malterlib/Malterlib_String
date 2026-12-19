@@ -10,7 +10,7 @@ namespace NMib::NStr
 	template <typename t_CChar>
 	struct TCStrImp_Dynamic_StringData
 	{
-		inline_small t_CChar *f_GetData() const;
+		DMibUnverified DMibReturnsPart() inline_small t_CChar *f_GetData() const;
 		inline_small umint f_GetMemorySize() const;
 		inline_small void f_SetLength(umint _MemoryLen);
 		inline_small void f_RefCountIncrease();
@@ -45,7 +45,7 @@ namespace NMib::NStr
 	{
 		constexpr TCStrImp_Dynamic_EmptyStringData();
 
-		inline_always constexpr TCStrImp_Dynamic_StringData<t_CChar> *f_MutableData() const;
+		DMibUnverified DMibReturnsPart() inline_always constexpr TCStrImp_Dynamic_StringData<t_CChar> *f_MutableData() const;
 
 		t_CChar m_StringData[1] = {0};
 	};
@@ -125,7 +125,7 @@ namespace NMib::NStr
 		static constexpr bool mc_bIsNullTerminated = true;
 		static constexpr umint mc_MaxExtraChars = CImpParams::mc_MaxExtraChars;
 
-		CData *m_pData = const_cast<CData *>(static_cast<CData const *>(&TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance));
+		DMibOwnedPart CData *m_pData = TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance.f_MutableData();
 
 	private:
 		aint fp_CreateWritableBuffer(aint _Length, bool _bDiscard);

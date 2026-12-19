@@ -44,7 +44,7 @@ namespace NMib::NStr
 			COptionsType m_LocalOptions;
 		};
 
-		inline_small TCStrFormatType_Inline(t_CToFormat const &_ToFormat);
+		inline_small TCStrFormatType_Inline(DMibKeepsArgument t_CToFormat const &_ToFormat);
 		inline_small TCStrFormatType_Inline(t_CToFormat &&_ToFormat);
 		inline_small TCStrFormatType_Inline(t_CToFormat const *_pStr);
 

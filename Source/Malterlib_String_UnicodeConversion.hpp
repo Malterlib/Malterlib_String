@@ -6,7 +6,7 @@
 namespace NMib::NStr
 {
 	template <typename tf_CStrTraits>
-	CStrIteratorUTF8::CStrIteratorUTF8(TCStr<tf_CStrTraits> const &_String)
+	CStrIteratorUTF8::CStrIteratorUTF8(DMibKeepsArgument TCStr<tf_CStrTraits> const &_String)
 		: mp_pBegin((uch8 const *)_String.f_GetStr())
 		, mp_pEnd((uch8 const *)_String.f_GetStr() + _String.f_GetStrLen())
 		, mp_pInitialBegin((uch8 const *)_String.f_GetStr())
@@ -40,7 +40,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CStrTraits>
-	CStrIteratorUTF16::CStrIteratorUTF16(TCStr<tf_CStrTraits> const &_String)
+	CStrIteratorUTF16::CStrIteratorUTF16(DMibKeepsArgument TCStr<tf_CStrTraits> const &_String)
 		: mp_pBegin((uch16 const *)_String.f_GetStr())
 		, mp_pEnd((uch16 const *)_String.f_GetStr() + _String.f_GetStrLen())
 	{
@@ -82,7 +82,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CChar>
-	TCStrIteratorUnicode<t_CChar>::TCStrIteratorUnicode(t_CChar const *_pStr, umint _StrLen)
+	TCStrIteratorUnicode<t_CChar>::TCStrIteratorUnicode(DMibKeepsArgument t_CChar const *_pStr, umint _StrLen)
 		: mp_pBegin((CUnsignedChar const *)_pStr)
 		, mp_pEnd((CUnsignedChar const *)_pStr + _StrLen)
 	{
@@ -91,7 +91,7 @@ namespace NMib::NStr
 
 	template <typename t_CChar>
 	template <typename tf_CStrTraits>
-	TCStrIteratorUnicode<t_CChar>::TCStrIteratorUnicode(TCStr<tf_CStrTraits> const &_String)
+	TCStrIteratorUnicode<t_CChar>::TCStrIteratorUnicode(DMibKeepsArgument TCStr<tf_CStrTraits> const &_String)
 		: mp_pBegin((CUnsignedChar const *)_String.f_GetStr())
 		, mp_pEnd((CUnsignedChar const *)_String.f_GetStr() + _String.f_GetStrLen())
 	{

@@ -115,20 +115,20 @@ namespace NMib::NStr
 
 	template <typename t_CStrTraits>
 	inline_medium TCStrImp_Dynamic<t_CStrTraits>::TCStrImp_Dynamic(TCStrImp_Dynamic &&_From)
-		: m_pData(fg_Exchange(_From.m_pData, const_cast<CData *>(static_cast<CData const *>(&TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance))))
+		: m_pData(fg_Exchange(_From.m_pData, TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance.f_MutableData()))
 	{
 	}
 
 	template <typename t_CStrTraits>
 	inline_small constexpr void TCStrImp_Dynamic<t_CStrTraits>::f_SetDefault()
 	{
-		m_pData = const_cast<CData *>(static_cast<CData const *>(&TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance));
+		m_pData = TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance.f_MutableData();
 	}
 
 	template <typename t_CStrTraits>
 	inline_small constexpr bool TCStrImp_Dynamic<t_CStrTraits>::f_IsDefault()
 	{
-		return m_pData == const_cast<CData *>(static_cast<CData const *>(&TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance));
+		return m_pData == TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance.f_MutableData();
 	}
 
 	template <typename t_CStrTraits>

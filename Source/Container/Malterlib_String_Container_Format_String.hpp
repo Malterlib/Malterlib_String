@@ -13,14 +13,14 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CFormatter, typename t_CStrDataType, CStrTypeUnderlying t_Type>
-	inline_medium TCStrFormatType_String<t_CFormatter, t_CStrDataType, t_Type>::TCStrFormatType_String(t_CStrDataType const *_pStr)
+	inline_medium TCStrFormatType_String<t_CFormatter, t_CStrDataType, t_Type>::TCStrFormatType_String(DMibKeepsArgument t_CStrDataType const *_pStr)
 		: mp_pStr(_pStr)
 		, mp_StrLen(_pStr ? CTStrTraits::CStrTraits::fs_StrLen(_pStr) : 0)
 	{
 	}
 
 	template <typename t_CFormatter, typename t_CStrDataType, CStrTypeUnderlying t_Type>
-	inline_small TCStrFormatType_String<t_CFormatter, t_CStrDataType, t_Type>::TCStrFormatType_String(t_CStrDataType const *_pStr, aint _StrLen)
+	inline_small TCStrFormatType_String<t_CFormatter, t_CStrDataType, t_Type>::TCStrFormatType_String(DMibKeepsArgument t_CStrDataType const *_pStr, aint _StrLen)
 		: mp_pStr(_pStr)
 		, mp_StrLen(_StrLen)
 	{
@@ -28,7 +28,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CFormatter, typename t_CStrDataType, CStrTypeUnderlying t_Type>
-	inline_small TCStrFormatType_String<t_CFormatter, t_CStrDataType, t_Type>::TCStrFormatType_String(t_CStrDataType const *_pStr, aint _StrLen, bool _bCheckSize)
+	inline_small TCStrFormatType_String<t_CFormatter, t_CStrDataType, t_Type>::TCStrFormatType_String(DMibKeepsArgument t_CStrDataType const *_pStr, aint _StrLen, bool _bCheckSize)
 		: mp_pStr(_pStr)
 		, mp_StrLen(CTStrTraits::CStrTraits::fs_StrLen(_pStr, _StrLen))
 	{

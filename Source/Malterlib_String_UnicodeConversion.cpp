@@ -142,7 +142,7 @@ namespace NMib::NStr
 		return DestChar;
 	}
 
-	CStrIteratorUTF16::CStrIteratorUTF16(ch16 const *_pStr, umint _StrLen)
+	CStrIteratorUTF16::CStrIteratorUTF16(DMibKeepsArgument ch16 const *_pStr, umint _StrLen)
 		: mp_pBegin((uch16 const *)_pStr)
 		, mp_pEnd((uch16 const *)_pStr + _StrLen)
 	{

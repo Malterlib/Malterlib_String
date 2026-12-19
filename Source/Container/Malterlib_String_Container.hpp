@@ -52,7 +52,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CTCStrTraits>
-	inline_small auto TCStr<t_CTCStrTraits>::f_GetStr() const -> CChar const *
+	DMibReturnsPart() inline_small auto TCStr<t_CTCStrTraits>::f_GetStr() const->CChar const *
 	{
 		return CImp::f_GetStr();
 	}
