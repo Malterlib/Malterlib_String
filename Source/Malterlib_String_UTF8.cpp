@@ -68,7 +68,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_FProcess, typename tf_CString>
-	inline_always bool fg_ProcessUTF8(tf_FProcess &&_fFunctor, tf_CString *_pStr, umint _Len, EValidateUTF8Flag _Flags)
+	inline_always bool fg_ProcessUTF8(DMibRunsGivenFunctionInPlace tf_FProcess &&_fFunctor, tf_CString *_pStr, umint _Len, EValidateUTF8Flag _Flags)
 	{
 		auto pEnd = _pStr + _Len;
 
