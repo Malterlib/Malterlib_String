@@ -149,7 +149,7 @@ namespace NMib::NStr
 	}
 
 	template <bool tf_bCheckLength, typename tf_FOutFunctor>
-	inline_always bool fg_EncodeUTF8Char(ch32 _Char, tf_FOutFunctor &&_fOutFunctor)
+	inline_always bool fg_EncodeUTF8Char(ch32 _Char, DMibRunsGivenFunctionInPlace tf_FOutFunctor &&_fOutFunctor)
 	{
 		if (_Char >= 0x4000000)
 		{
@@ -268,7 +268,7 @@ namespace NMib::NStr
 	}
 
 	template <bool tf_bCheckLength, typename tf_FOutFunctor>
-	inline_always bool fg_EncodeUTF16Char(ch32 _Char, tf_FOutFunctor &&_fOutFunctor)
+	inline_always bool fg_EncodeUTF16Char(ch32 _Char, DMibRunsGivenFunctionInPlace tf_FOutFunctor &&_fOutFunctor)
 	{
 		if (_Char > 0xFFFF)
 		{

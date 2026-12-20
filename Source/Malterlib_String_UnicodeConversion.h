@@ -97,10 +97,10 @@ namespace NMib::NStr
 	bool fg_EncodeUTF8BOM(tf_FOutFunctor &&_fOutFunctor);
 
 	template <bool tf_bCheckLength, typename tf_FOutFunctor>
-	inline_always bool fg_EncodeUTF8Char(ch32 _Char, tf_FOutFunctor &&_fOutFunctor);
+	inline_always bool fg_EncodeUTF8Char(ch32 _Char, DMibRunsGivenFunctionInPlace tf_FOutFunctor &&_fOutFunctor);
 
 	template <bool tf_bCheckLength, typename tf_FOutFunctor>
-	inline_always bool fg_EncodeUTF16Char(ch32 _Char, tf_FOutFunctor &&_fOutFunctor);
+	inline_always bool fg_EncodeUTF16Char(ch32 _Char, DMibRunsGivenFunctionInPlace tf_FOutFunctor &&_fOutFunctor);
 }
 
 #include "Malterlib_String_UnicodeConversion.hpp"
