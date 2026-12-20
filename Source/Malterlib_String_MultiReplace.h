@@ -23,13 +23,13 @@ namespace NMib::NStr
 		static bool fs_StartsWith(tf_CLeft &&_String, tf_CRight &&_StartsWith);
 
 		template <typename tf_FOnReplace>
-		CStr f_Replace(CStr const &_String, tf_FOnReplace &&_fOnReplace);
+		CStr f_Replace(CStr const &_String, DMibRunsGivenFunctionInPlace tf_FOnReplace &&_fOnReplace);
 		CStr f_Replace(CStr const &_String);
 
 		bool f_IsEmpty() const;
 
 		template <typename tf_FCheckFound>
-		bool f_StringMatches(ch8 const *_pString, tf_FCheckFound &&_fCheckFound);
+		bool f_StringMatches(ch8 const *_pString, DMibRunsGivenFunctionInPlace tf_FCheckFound &&_fCheckFound);
 		bool f_StringMatches(ch8 const *_pString);
 
 	private:

@@ -89,7 +89,7 @@ namespace NMib::NStr
 
 	template <bool t_bCaseSensitive>
 	template <typename tf_FCheckFound>
-	bool TCMultiReplace<t_bCaseSensitive>::f_StringMatches(ch8 const *_pString, tf_FCheckFound &&_fCheckFound)
+	bool TCMultiReplace<t_bCaseSensitive>::f_StringMatches(ch8 const *_pString, DMibRunsGivenFunctionInPlace tf_FCheckFound &&_fCheckFound)
 	{
 		auto iFound = mp_SearchList.f_GetIterator_LargestLessThanEqual(_pString);
 
@@ -123,7 +123,7 @@ namespace NMib::NStr
 
 	template <bool t_bCaseSensitive>
 	template <typename tf_FOnReplace>
-	CStr TCMultiReplace<t_bCaseSensitive>::f_Replace(CStr const &_String, tf_FOnReplace &&_fOnReplace)
+	CStr TCMultiReplace<t_bCaseSensitive>::f_Replace(CStr const &_String, DMibRunsGivenFunctionInPlace tf_FOnReplace &&_fOnReplace)
 	{
 		if (mp_SearchList.f_IsEmpty())
 			return _String;
