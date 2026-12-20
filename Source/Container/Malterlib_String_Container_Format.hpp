@@ -13,7 +13,7 @@ namespace NMib::NStr
 	}
 
 	template <typename tf_CType>
-	CStrFormatBinaryWrapperUntyped::CStrFormatBinaryWrapperUntyped(tf_CType &_Data)
+	CStrFormatBinaryWrapperUntyped::CStrFormatBinaryWrapperUntyped(DMibKeepsArgument tf_CType &_Data)
 		: CStrFormatBinaryWrapper(_Data)
 	{
 	}

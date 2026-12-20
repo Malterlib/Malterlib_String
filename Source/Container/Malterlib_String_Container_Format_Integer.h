@@ -89,7 +89,7 @@ namespace NMib::NStr
 
 		struct CStorage : public t_COptions
 		{
-			inline_small CStorage(t_CIntType _Value, t_COptions const &_Options);
+			inline_small CStorage(DMibKeepsArgument t_CIntType _Value, t_COptions const &_Options);
 
 			inline_small operator CType const & () const;
 

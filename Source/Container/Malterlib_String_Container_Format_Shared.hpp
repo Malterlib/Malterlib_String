@@ -89,7 +89,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_COptions, typename t_CIntType>
-	inline_small TCValueWithOptions<t_COptions, t_CIntType>::TCValueWithOptions(t_CIntType const &_Int, t_COptions const &_Options)
+	inline_small TCValueWithOptions<t_COptions, t_CIntType>::TCValueWithOptions(DMibKeepsArgument t_CIntType const &_Int, t_COptions const &_Options)
 		: t_COptions(_Options)
 		, m_Int(_Int)
 	{
@@ -245,12 +245,12 @@ namespace NMib::NStr
 	template <typename t_CData, typename t_CFormatType, typename t_COptions>
 	TICStrFormatType_ParseOptionsArgs<t_CData, t_CFormatType, t_COptions>::TICStrFormatType_ParseOptionsArgs
 		(
-			t_CData &_Data
-			, t_CFormatType const &_FormatType
+			DMibKeepsArgument t_CData &_Data
+			, DMibKeepsArgument t_CFormatType const &_FormatType
 			, CString &_String
 			, aint &_CurrentStrLen
 			, t_COptions &_Options
-			, CFormatter const &_Formatter
+			, DMibKeepsArgument CFormatter const &_Formatter
 		)
 		: m_Data(_Data)
 		, m_FormatType(_FormatType)

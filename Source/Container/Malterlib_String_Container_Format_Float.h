@@ -86,7 +86,7 @@ namespace NMib::NStr
 			inline_small static auto fs_GetArgumentValue(tf_CArgument *_pArg) -> decltype(_pArg->f_Get_fp64());
 		};
 
-		inline_small TCStrFormatType_Float(CFloatIn const &_Value);
+		inline_small TCStrFormatType_Float(DMibKeepsArgument CFloatIn const &_Value);
 		virtual umint f_Destruct() override;
 		virtual void f_Move(t_CFormatter &_Formatter) override;
 

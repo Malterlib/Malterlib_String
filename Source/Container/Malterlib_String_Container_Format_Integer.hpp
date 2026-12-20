@@ -132,7 +132,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CFormatter, typename t_CIntType, typename t_COptions>
-	inline_small TCStrFormatType_Int<t_CFormatter, t_CIntType, t_COptions>::CStorage::CStorage(t_CIntType _Value, t_COptions const &_Options)
+	inline_small TCStrFormatType_Int<t_CFormatter, t_CIntType, t_COptions>::CStorage::CStorage(DMibKeepsArgument t_CIntType _Value, t_COptions const &_Options)
 		: t_COptions(_Options)
 		, m_Value(_Value)
 	{

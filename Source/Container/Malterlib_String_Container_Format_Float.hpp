@@ -36,7 +36,7 @@ namespace NMib::NStr
 		, bool t_bReference
 	>
 	inline_small TCStrFormatType_Float<t_CFormatter, t_SignBits, t_ExponentBits, t_MantissaBits, t_PaddingBits, t_CImplicitFloat, t_bDummyOptimize, t_CIntegerStorage, t_bReference>
-		::TCStrFormatType_Float(CFloatIn const &_Value)
+		::TCStrFormatType_Float(DMibKeepsArgument CFloatIn const &_Value)
 		: mp_Value(_Value)
 	{
 	}

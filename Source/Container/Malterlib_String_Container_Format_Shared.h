@@ -49,7 +49,7 @@ namespace NMib::NStr
 	{
 		using COptions = t_COptions;
 
-		inline_small TCValueWithOptions(t_CIntType const &_Int, t_COptions const &_Options);
+		inline_small TCValueWithOptions(DMibKeepsArgument t_CIntType const &_Int, t_COptions const &_Options);
 
 		inline_small t_CIntType const &f_GetValue() const;
 		inline_small COptions const &f_GetOptions() const;
@@ -87,7 +87,16 @@ namespace NMib::NStr
 		using CString = typename t_CFormatType::CString;
 		using CFormatter = typename t_CFormatType::CFormatter;
 
-		TICStrFormatType_ParseOptionsArgs(t_CData &_Data, t_CFormatType const &_FormatType, CString &_String, aint &_CurrentStrLen, t_COptions &_Options, CFormatter const &_Formatter);
+		TICStrFormatType_ParseOptionsArgs
+			(
+				DMibKeepsArgument t_CData &_Data
+				, DMibKeepsArgument t_CFormatType const &_FormatType
+				, CString &_String
+				, aint &_CurrentStrLen
+				, t_COptions &_Options
+				, DMibKeepsArgument CFormatter const &_Formatter
+			)
+		;
 
 		t_CData &m_Data;
 		t_CFormatType const &m_FormatType;

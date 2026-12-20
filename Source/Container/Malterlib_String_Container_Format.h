@@ -154,7 +154,7 @@ namespace NMib::NStr
 	struct CStrFormatBinaryWrapperUntyped : public CStrFormatBinaryWrapper
 	{
 		template <typename tf_CType>
-		CStrFormatBinaryWrapperUntyped(tf_CType &_Data);
+		CStrFormatBinaryWrapperUntyped(DMibKeepsArgument tf_CType &_Data);
 	};
 
 	template <typename t_CFormatter, typename t_CToFormat, bool t_bByReference>
