@@ -26,7 +26,7 @@ namespace
 	bool volatile g_bSink;
 
 	template <typename tf_FOperation>
-	inline_never void fg_Measure(NTest::CTestPerformanceMeasure &_Measure, umint _nIterations, tf_FOperation const &_fOperation)
+	inline_never void fg_Measure(NTest::CTestPerformanceMeasure &_Measure, umint _nIterations, DMibRunsGivenFunctionInPlace tf_FOperation const &_fOperation)
 	{
 		auto fMeasure = [&_fOperation, _nIterations]() inline_never
 			{
