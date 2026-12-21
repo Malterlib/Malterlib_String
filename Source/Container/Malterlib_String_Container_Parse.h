@@ -66,7 +66,7 @@ namespace NMib::NStr
 		TICStrParseType *m_pNextParse;
 
 	private:
-		inline_small CChar const *fp_GetNextParse(COption &_NewParse, DMibAdvancesWithin CChar const * &_pParse) const;
+		inline_small CChar const *fp_GetNextParse(COption &_NewParse, DMibAdvancesWithin DMibReturnsPart() CChar const * &_pParse) const;
 	};
 
 	template <typename t_CStrTraits>
