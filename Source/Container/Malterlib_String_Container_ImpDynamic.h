@@ -10,7 +10,8 @@ namespace NMib::NStr
 	template <typename t_CChar>
 	struct TCStrImp_Dynamic_StringData
 	{
-		DMibUnverified DMibReturnsPart() inline_small t_CChar *f_GetData() const;
+		DMibUnverified DMibReturnsPart() inline_small t_CChar *f_GetData();
+		DMibUnverified DMibReturnsPart() inline_small t_CChar const *f_GetData() const;
 		inline_small umint f_GetMemorySize() const;
 		inline_small void f_SetLength(umint _MemoryLen);
 		inline_small void f_RefCountIncrease();
@@ -79,7 +80,7 @@ namespace NMib::NStr
 
 		constexpr TCStrImp_Dynamic() = default;
 		inline_medium constexpr TCStrImp_Dynamic(TCStrImp_Dynamic const &_From);
-		constexpr TCStrImp_Dynamic(DMibKeepsArgument DMibCastsAwayConst CData const &_Data);
+		constexpr TCStrImp_Dynamic(DMibKeepsArgument CData const &_Data);
 		inline_medium TCStrImp_Dynamic(TCStrImp_Dynamic &&_From);
 
 		constexpr ~TCStrImp_Dynamic();

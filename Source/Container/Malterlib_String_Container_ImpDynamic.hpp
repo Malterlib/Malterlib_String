@@ -41,6 +41,8 @@ namespace NMib::NStr
 	{
 	}
 
+	// The strings share this constant object as if they owned it, so whoever writes the characters has to own a block of its own first, through
+	// f_CreateWritableBuffer or f_GetStrUniqueWritable. f_GetStrWritable only checks that in builds with safe checks
 	template <typename t_CChar>
 	inline_always constexpr TCStrImp_Dynamic_StringData<t_CChar> *TCStrImp_Dynamic_EmptyStringData<t_CChar>::f_MutableData() const
 	{
@@ -48,9 +50,15 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CChar>
-	inline_small auto TCStrImp_Dynamic_StringData<t_CChar>::f_GetData() const -> t_CChar *
+	inline_small auto TCStrImp_Dynamic_StringData<t_CChar>::f_GetData() -> t_CChar *
 	{
 		return (t_CChar *)(this + 1);
+	}
+
+	template <typename t_CChar>
+	inline_small auto TCStrImp_Dynamic_StringData<t_CChar>::f_GetData() const -> t_CChar const *
+	{
+		return (t_CChar const *)(this + 1);
 	}
 
 	template <typename t_CChar>
@@ -108,7 +116,7 @@ namespace NMib::NStr
 	}
 
 	template <typename t_CStrTraits>
-	constexpr TCStrImp_Dynamic<t_CStrTraits>::TCStrImp_Dynamic(DMibKeepsArgument DMibCastsAwayConst CData const &_Data)
+	constexpr TCStrImp_Dynamic<t_CStrTraits>::TCStrImp_Dynamic(DMibKeepsArgument CData const &_Data)
 		: m_pData(const_cast<CData *>(&_Data))
 	{
 	}
