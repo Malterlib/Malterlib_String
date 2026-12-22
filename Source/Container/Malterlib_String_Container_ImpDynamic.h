@@ -126,7 +126,7 @@ namespace NMib::NStr
 		static constexpr bool mc_bIsNullTerminated = true;
 		static constexpr umint mc_MaxExtraChars = CImpParams::mc_MaxExtraChars;
 
-		DMibOwnedPart CData *m_pData = TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance.f_MutableData();
+		DMibOwnedPart DMibSharedPart CData *m_pData = TCStrImp_Dynamic_EmptyStringDataImp<CChar>::mc_Instance.f_MutableData();
 
 	private:
 		aint fp_CreateWritableBuffer(aint _Length, bool _bDiscard);
