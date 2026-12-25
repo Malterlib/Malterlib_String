@@ -605,7 +605,7 @@ namespace NMib::NStr
 		template <typename tf_CData>
 		COrdering_Strong operator <=> (tf_CData const *_pRight) const noexcept;
 
-		DMibReturnsPart() inline_small CChar &operator [] (aint _Index);
+		DMibRemovesEntries DMibReturnsPart() inline_small CChar &operator [] (aint _Index);
 		DMibReturnsPart() inline_small CChar const &operator [] (aint _Index) const;
 
 		inline_large TCStr &operator += (CFormat const &_Format);
