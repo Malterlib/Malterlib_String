@@ -148,8 +148,8 @@ namespace NMib::NStr
 	template <umint t_nChars>
 	struct TCStrConstDataAndStr<t_nChars, ch8>
 	{
-		constexpr operator NStr::CStr const & () const;
-		constexpr operator TCStrConst<NStr::CStr> () const;
+		DMibReturnsPart() constexpr operator NStr::CStr const & () const;
+		DMibReturnsPart() constexpr operator TCStrConst<NStr::CStr> () const;
 
 		TCStrConstData<t_nChars, ch8> const m_StrData;
 		CStr const m_Str{CStrInitGeneral(), m_StrData};

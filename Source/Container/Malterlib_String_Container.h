@@ -163,12 +163,12 @@ namespace NMib::NStr
 
 		DMibReturnsPart() inline_small CChar const *f_GetStr() const;
 		DMibReturnsPart() inline_small CChar *f_GetStrUniqueWritable();
-		inline_small operator CChar const * () const;
+		DMibReturnsPart() inline_small operator CChar const * () const;
 
 		constexpr inline_small bool f_IsEmpty() const;
 		constexpr inline_small explicit operator bool () const;
 
-		TCStrSpan<typename CStrTraits::CTypes> f_Span() const;
+		DMibReturnsPart() TCStrSpan<typename CStrTraits::CTypes> f_Span() const;
 
 		DMibReturnsPart() inline_large CChar *f_GetStr(umint _MaxLength);
 

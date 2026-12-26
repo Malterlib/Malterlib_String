@@ -118,7 +118,7 @@ namespace NMib::NStr
 
 		inline_small TCStrFormatType_Int(t_CIntType _Value, t_COptions const &_Options = t_COptions());
 		inline_small t_CIntType const &f_GetValue() const;
-		inline_small t_COptions const &f_GetOptions() const;
+		DMibReturnsPart() inline_small t_COptions const &f_GetOptions() const;
 
 		virtual umint f_Destruct() override;
 		virtual void f_Move(t_CFormatter &_Formatter) override;

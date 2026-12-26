@@ -52,7 +52,7 @@ namespace NMib::NStr
 		inline_small TCValueWithOptions(DMibKeepsArgument t_CIntType const &_Int, t_COptions const &_Options);
 
 		inline_small t_CIntType const &f_GetValue() const;
-		inline_small COptions const &f_GetOptions() const;
+		DMibReturnsPart() inline_small COptions const &f_GetOptions() const;
 		inline_small COptions &f_GetOptions();
 		inline_small operator t_CIntType const & () const;
 
