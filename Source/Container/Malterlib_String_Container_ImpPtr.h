@@ -22,8 +22,8 @@ namespace NMib::NStr
 		inline_small void f_SetPtr(CChar *_pString, umint _Len);
 		inline_small void f_SetConstPtr(DMibKeepsArgument CChar const *_pString, umint _Len);
 
-		DMibReturnsReachable() inline_small CChar const *f_GetStr() const;
-		DMibReturnsReachable() inline_small CChar *f_GetStrWritable();
+		DMibUnverified DMibReturnsPart() inline_small CChar const *f_GetStr() const;
+		DMibUnverified DMibReturnsPart() inline_small CChar *f_GetStrWritable();
 		constexpr inline_small bool f_IsEmpty() const;
 
 		inline_medium aint f_GetStrLen() const;
