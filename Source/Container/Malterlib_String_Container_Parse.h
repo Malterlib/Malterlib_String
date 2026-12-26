@@ -78,7 +78,7 @@ namespace NMib::NStr
 		inline_medium TCStrParse(DMibKeepsArgument CChar const *_pParseStr);
 		~TCStrParse();
 
-		inline_medium TICStrParseType<TCStrParse> const *f_GetArg(aint _iArgument) const;
+		DMibReturnsPart() inline_medium TICStrParseType<TCStrParse> const *f_GetArg(aint _iArgument) const;
 		void f_AddParse(TICStrParseType<TCStrParse> *_pParse, EStringParseTypeFlag _Flags);
 		inline_medium void *f_AllocSpace(umint _Size, EStringParseTypeFlag &_Flags);
 		inline_small CChar const *f_Parse(DMibReturnsPart() CChar const *_pToParse, aint &_nParsed, EParseFlag _ParseFlags = EParseFlag_None);
@@ -93,7 +93,7 @@ namespace NMib::NStr
 		inline_small TICStrParseType<TCStrParse> **fp_GetParseList();
 		inline_small TICStrParseType<TCStrParse> const **fp_GetParseList() const;
 		inline_small TICStrParseType<TCStrParse> *fp_GetParseEntry(aint _iEntry);
-		inline_small TICStrParseType<TCStrParse> const *fp_GetParseEntry(aint _iEntry) const;
+		DMibUnverified DMibReturnsPart() inline_small TICStrParseType<TCStrParse> const *fp_GetParseEntry(aint _iEntry) const;
 		void *fp_AllocSpace(int _Bytes);
 
 		static constexpr umint mcp_StaticParses = 16;

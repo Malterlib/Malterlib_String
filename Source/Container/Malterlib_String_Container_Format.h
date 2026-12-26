@@ -53,7 +53,7 @@ namespace NMib::NStr
 		template <typename tf_CType, typename ...tfp_CParams>
 		inline_medium tf_CType *f_Alloc(tfp_CParams && ...p_Params);
 
-		inline_medium TICStrFormatType<TCFormat> const *f_GetArg(aint _iArgument) const;
+		DMibReturnsPart() inline_medium TICStrFormatType<TCFormat> const *f_GetArg(aint _iArgument) const;
 
 		umint f_GetNumArgs() const;
 		bool f_IsEmpty() const;
@@ -113,7 +113,7 @@ namespace NMib::NStr
 	private:
 		void fp_AddFormat(TICStrFormatType<TCFormat> *_pFormat, EStringFormatTypeFlag _Flags);
 		inline_small TICStrFormatType<TCFormat> **fp_GetFormatList() const;
-		inline_small TICStrFormatType<TCFormat> const *fp_GetFormatEntry(aint _iEntry) const;
+		DMibUnverified DMibReturnsPart() inline_small TICStrFormatType<TCFormat> const *fp_GetFormatEntry(aint _iEntry) const;
 		void *fp_AllocSpace(int _Bytes);
 
 		template <bool tf_bConcat>
